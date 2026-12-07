@@ -1,0 +1,114 @@
+{
+ "abc_columns": [
+  "License Type",
+  "File Number",
+  "Lic or App",
+  "Type Status",
+  "Type Orig Iss Date",
+  "Expir Date",
+  "Fee Codes",
+  "Dup Counts",
+  "Master Ind",
+  "Term in # of Months",
+  "Geo Code",
+  "District",
+  "Primary Name",
+  "Prem Addr 1",
+  "Prem Addr 2",
+  "Prem City",
+  "Prem State",
+  "Prem Zip",
+  "DBA Name",
+  "Mail Addr 1",
+  "Mail Addr 2",
+  "Mail City",
+  "Mail State",
+  "Mail Zip",
+  "Prem County",
+  "Prem Census Tract #"
+ ],
+ "abc_first_lines": [
+  "\u00ef\u00bb\u00bf\"Updated Sunday 6th of December 2026 02:50:22 AM\"",
+  "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
+  "20,00583263,APP,ACTIVE,\" \",\" \",P0,\"  \",Y,12,4906,27,\"BULGARIAN MASTER VINTNERS LLC\",\"1260-B BROADWAY\",\" \",SONOMA,CA,95476-7504,\"BULGARIAN MASTER VINTNERS  LLC\",\"PO BOX 2279\",\" \",SONOMA,CA,95476,SONOMA,1502.03",
+  "18,00583263,APP,ACTIVE,\" \",\" \",P0,\"  \",Y,12,4906,27,\"BULGARIAN MASTER VINTNERS LLC\",\"1260-B BROADWAY\",\" \",SONOMA,CA,95476-7504,\"BULGARIAN MASTER VINTNERS  LLC\",\"PO BOX 2279\",\" \",SONOMA,CA,95476,SONOMA,1502.03"
+ ],
+ "abc_zip_files": [
+  [
+   "ABC-DailyDataExport.csv",
+   27717673
+  ]
+ ],
+ "generated_at": "2026-12-07T09:12:34Z",
+ "police_first_records": [
+  {
+   "_id": 2105122,
+   "beat": "B001",
+   "call_type": "415 MUSIC",
+   "cleared_time": "0001-01-01T00:00:00",
+   "disposition": "UNFOUNDED",
+   "incident_date": "2024-03-16",
+   "incident_number": 24000026125,
+   "latitude": 0,
+   "location": "900 BLOCK PALISADES PARK",
+   "longitude": 0,
+   "received_time": null,
+   "reporting_district": "0B1N"
+  },
+  {
+   "_id": 2105110,
+   "beat": "B001",
+   "call_type": "415 AT A BUSINESS",
+   "cleared_time": "0001-01-01T00:00:00",
+   "disposition": "UNFOUNDED",
+   "incident_date": "2024-03-16",
+   "incident_number": 24000026113,
+   "latitude": 0,
+   "location": "700 WILSHIRE BLVD",
+   "longitude": 0,
+   "received_time": null,
+   "reporting_district": "0B1J"
+  },
+  {
+   "_id": 2105121,
+   "beat": "B002",
+   "call_type": "PREF PKG VIOLATION",
+   "cleared_time": "0001-01-01T00:00:00",
+   "disposition": "UNFOUNDED",
+   "incident_date": "2024-03-16",
+   "incident_number": 24000026124,
+   "latitude": 0,
+   "location": "2400 ASHLAND AVE",
+   "longitude": 0,
+   "received_time": null,
+   "reporting_district": "0B2E"
+  }
+ ],
+ "police_received_range": [
+  "",
+  ""
+ ],
+ "police_total_returned": 2500,
+ "sources": {
+  "business": {
+   "count": 0,
+   "ok": true,
+   "updated": "2026-12-07T09:12:34Z"
+  },
+  "liquor": {
+   "count": 124,
+   "ok": true,
+   "updated": "2026-12-07T09:12:34Z"
+  },
+  "permit": {
+   "count": 357,
+   "ok": true,
+   "updated": "2026-12-07T09:12:34Z"
+  },
+  "police": {
+   "count": 0,
+   "ok": true,
+   "updated": "2026-12-07T09:12:34Z"
+  }
+ }
+}
