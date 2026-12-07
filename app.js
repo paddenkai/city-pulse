@@ -34,7 +34,7 @@
   const state = {
     data: null,
     on: store.get("on", { police: true, permit: true, business: true, liquor: true }),
-    hours: store.get("hours", 72),
+    hours: store.get("hours2", 336),
     radius: store.get("radius", 0),
     center: store.get("center", SM_CENTER),
     q: "",
@@ -54,10 +54,15 @@
   // ---------- map ----------
   const map = L.map("map", { zoomControl: false, attributionControl: true }).setView(SM_CENTER, 14);
   L.control.zoom({ position: "topright" }).addTo(map);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-    maxZoom: 19, subdomains: "abcd",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+  L.tileLayer(ESRI + "World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 16, maxNativeZoom: 16,
+    attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
   }).addTo(map);
+  L.tileLayer(ESRI + "World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 16, maxNativeZoom: 16, pane: "overlayPane",
+  }).addTo(map);
+  map.setMaxZoom(18);
 
   const layer = L.layerGroup().addTo(map);
   const markers = new Map();
@@ -350,7 +355,7 @@
   });
   els.windowSel.value = String(state.hours);
   els.windowSel.addEventListener("change", () => {
-    state.hours = +els.windowSel.value; store.set("hours", state.hours); state.shown = PAGE; render();
+    state.hours = +els.windowSel.value; store.set("hours2", state.hours); state.shown = PAGE; render();
   });
   els.radiusSel.value = String(state.radius);
   els.radiusSel.addEventListener("change", () => {

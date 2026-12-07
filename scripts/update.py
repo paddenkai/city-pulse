@@ -48,6 +48,7 @@ GEOCODE_PER_RUN = 80       # cap on Census lookups per run (cache fills over tim
 
 UA = {"User-Agent": "CityPulse/1.0 (personal open-data project)"}
 NOW = datetime.now(timezone.utc)
+DEBUG = {}  # written to data/debug.json so problems can be diagnosed from the repo
 
 
 # ---------- helpers ----------
@@ -209,6 +210,11 @@ def fetch_police():
         log("police sort by received_time failed, trying incident_date:", e)
         recs = ckan(RES_POLICE, limit=2500, sort="incident_date desc")["records"]
 
+    DEBUG["police_total_returned"] = len(recs)
+    DEBUG["police_first_records"] = recs[:3]
+    if recs:
+        ts = sorted([x.get("received_time") or "" for x in recs])
+        DEBUG["police_received_range"] = [ts[0], ts[-1]]
     items = []
     for r in recs:
         t = parse_dt(r.get("received_time")) or parse_dt(r.get("incident_date"))
@@ -361,12 +367,17 @@ def pick(cols, *cands, exclude=()):
 def fetch_liquor(geo):
     raw = http_get(ABC_ZIP, timeout=180)
     zf = zipfile.ZipFile(io.BytesIO(raw))
-    name = next((n for n in zf.namelist() if n.lower().endswith((".csv", ".txt"))), None)
-    if not name:
-        raise RuntimeError(f"no CSV in ABC zip: {zf.namelist()}")
+    DEBUG["abc_zip_files"] = [(i.filename, i.file_size) for i in zf.infolist()]
+    name = max((i for i in zf.infolist() if not i.is_dir()), key=lambda i: i.file_size).filename
     text = zf.read(name).decode("latin-1")
-    reader = csv.DictReader(io.StringIO(text))
-    cols = reader.fieldnames or []
+    lines = text.splitlines()
+    DEBUG["abc_first_lines"] = [l[:600] for l in lines[:4]]
+    # The header may not be on the first line; use the first line that looks like one.
+    start = next((i for i, l in enumerate(lines[:20]) if re.search(r"(?i)city", l) and l.count(",") > 5), 0)
+    reader = csv.DictReader(io.StringIO("\n".join(lines[start:])))
+    cols = [c.strip() for c in (reader.fieldnames or [])]
+    reader.fieldnames = cols
+    DEBUG["abc_columns"] = cols
     log("ABC columns:", cols)
 
     c_city = pick(cols, "prem city", "premises city", "city", exclude=("mail",))
@@ -485,6 +496,9 @@ def main():
             log(f"{cat}: FAILED ({e}); kept {len(kept)} previous items")
 
     geo.save()
+    DEBUG["generated_at"] = iso(NOW)
+    DEBUG["sources"] = sources
+    save_json(os.path.join(DATA, "debug.json"), DEBUG, pretty=True)
     out_items.sort(key=lambda x: x.get("t") or "", reverse=True)
     save_json(OUT, {"generated_at": iso(NOW), "sources": sources, "items": out_items})
     log(f"wrote {len(out_items)} items to {OUT}")
