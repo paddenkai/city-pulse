@@ -28,65 +28,65 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Sunday 6th of December 2026 02:50:22 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Monday 7th of December 2026 02:50:19 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "20,00583263,APP,ACTIVE,\" \",\" \",P0,\"  \",Y,12,4906,27,\"BULGARIAN MASTER VINTNERS LLC\",\"1260-B BROADWAY\",\" \",SONOMA,CA,95476-7504,\"BULGARIAN MASTER VINTNERS  LLC\",\"PO BOX 2279\",\" \",SONOMA,CA,95476,SONOMA,1502.03",
-  "18,00583263,APP,ACTIVE,\" \",\" \",P0,\"  \",Y,12,4906,27,\"BULGARIAN MASTER VINTNERS LLC\",\"1260-B BROADWAY\",\" \",SONOMA,CA,95476-7504,\"BULGARIAN MASTER VINTNERS  LLC\",\"PO BOX 2279\",\" \",SONOMA,CA,95476,SONOMA,1502.03"
+  "23,00679169,APP,PEND,\" \",\" \",P40,\"  \",Y,12,3710,09,\"WINGS&ARROW LLC\",\"9990 ALESMITH CT\",\" \",\"SAN DIEGO\",CA,92126-4200,\"MODERN TIMES\",\"1851 LAHOUD DR\",\" \",\"CARDIFF BY THE SEA\",CA,92007,\"SAN DIEGO\",0083.50",
+  "47,00547418,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,4111,25,\"RED LOBSTER HOSPITALITY LLC\",\"1210 EL CAMINO REAL\",\"PAD 4\",\"SAN BRUNO\",CA,94066,\"RED LOBSTER #0549\",\"450 S ORANGE AVE\",\"STE 800\",ORLANDO,FL,32801-3344,\"SAN MATEO\",6041.02"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27717673
+   27717896
   ]
  ],
- "generated_at": "2026-12-07T09:22:42Z",
+ "generated_at": "2026-12-07T22:47:15Z",
  "police_first_records": [
   {
-   "_id": 2307199,
+   "_id": 2307348,
    "beat": "B002",
-   "call_type": "ENCAMPMENT",
-   "cleared_time": "2026-12-05T23:51:17",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-05",
-   "incident_number": 26000118582,
-   "latitude": 0,
-   "location": "1000 BLOCK HILL ST",
-   "longitude": 0,
-   "received_time": "2026-12-05T23:37:28",
-   "reporting_district": "0B2B"
-  },
-  {
-   "_id": 2307198,
-   "beat": "B001",
-   "call_type": "TRESPASSING",
-   "cleared_time": "2026-12-05T23:34:20",
+   "call_type": "ASSIST",
+   "cleared_time": "2026-12-07T00:06:25",
    "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-05",
-   "incident_number": 26000118581,
+   "incident_date": "2026-12-06",
+   "incident_number": 26000118876,
    "latitude": 0,
-   "location": "200 BLOCK BROADWAY",
+   "location": "3200 BLOCK DONALD DOUGLAS LOOP S",
    "longitude": 0,
-   "received_time": "2026-12-05T23:27:13",
-   "reporting_district": "0B1K"
+   "received_time": "2026-12-06T23:23:08",
+   "reporting_district": "0B2D"
   },
   {
-   "_id": 2307197,
-   "beat": "B002",
-   "call_type": "PARTY",
-   "cleared_time": "2026-12-05T23:22:12",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-05",
-   "incident_number": 26000118579,
+   "_id": 2307347,
+   "beat": "B003",
+   "call_type": "THREATS REPORT",
+   "cleared_time": "2026-12-07T00:49:08",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-06",
+   "incident_number": 26000118875,
    "latitude": 0,
-   "location": "11TH ST / MAPLE ST",
+   "location": "COLORADO AVE / LINCOLN BLVD",
    "longitude": 0,
-   "received_time": "2026-12-05T23:09:34",
-   "reporting_district": "0B2B"
+   "received_time": "2026-12-06T23:11:23",
+   "reporting_district": "0B1H"
+  },
+  {
+   "_id": 2307346,
+   "beat": "B003",
+   "call_type": "415 MUSIC",
+   "cleared_time": "2026-12-07T00:53:14",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-06",
+   "incident_number": 26000118874,
+   "latitude": 0,
+   "location": "FRANKLIN ST / ARIZONA AVE",
+   "longitude": 0,
+   "received_time": "2026-12-06T23:05:48",
+   "reporting_district": "0B3A"
   }
  ],
  "police_incident_date_range": [
   "2026-11-20",
-  "2026-12-05"
+  "2026-12-06"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
@@ -94,22 +94,22 @@
   "business": {
    "count": 0,
    "ok": true,
-   "updated": "2026-12-07T09:22:42Z"
+   "updated": "2026-12-07T22:47:15Z"
   },
   "liquor": {
    "count": 73,
    "ok": true,
-   "updated": "2026-12-07T09:22:42Z"
+   "updated": "2026-12-07T22:47:15Z"
   },
   "permit": {
    "count": 357,
    "ok": true,
-   "updated": "2026-12-07T09:22:42Z"
+   "updated": "2026-12-07T22:47:15Z"
   },
   "police": {
-   "count": 970,
+   "count": 1038,
    "ok": true,
-   "updated": "2026-12-07T09:22:42Z"
+   "updated": "2026-12-07T22:47:15Z"
   }
  }
 }
