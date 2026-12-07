@@ -134,7 +134,7 @@
     if (it.cat === "police") {
       title = policeTitle(it.title);
       if (d.disposition) tags.push(["plain", titleCase(d.disposition)]);
-      rows.push(["Received", fmtTime(it.t)]);
+      rows.push(["Received", d.date_only ? new Date(it.t).toLocaleDateString(undefined, { month: "short", day: "numeric" }) + " (no time given)" : fmtTime(it.t)]);
       if (d.cleared) rows.push(["Cleared", fmtTime(d.cleared)]);
       if (d.disposition) rows.push(["Outcome", titleCase(d.disposition)]);
       if (d.beat) rows.push(["Beat", d.beat]);
@@ -162,7 +162,8 @@
       if (d.full_bar) tags.push(["", "Full bar"]);
       tags.push(["plain", d.type_desc]);
       rows.push(["Stage", d.stage]);
-      rows.push(["License", `${d.type_desc} (type ${d.type})`]);
+      rows.push(["License", (d.types || [`${d.type_desc} (${d.type})`]).join(", ")]);
+      if (d.stage === "Filing at existing spot") rows.push(["Note", "Already licensed here; often a new owner or a license change"]);
       if (d.owner && d.owner !== title) rows.push(["Owner", d.owner]);
       if (d.status) rows.push(["ABC status", d.status]);
       if (!d.undated) rows.push(["Date", fmtTime(it.t)]);
