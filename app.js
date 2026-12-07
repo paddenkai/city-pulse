@@ -104,7 +104,7 @@
 
   function titleCase(s) {
     s = String(s || "").trim();
-    return s === s.toUpperCase() ? s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase()) : s;
+    return s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g, (m, a, b) => a + b.toUpperCase()) : s;
   }
 
   function policeTitle(raw) {

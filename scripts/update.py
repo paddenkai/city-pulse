@@ -157,10 +157,15 @@ def tidy(s):
 
 
 def title_case(s):
+    """'NIC'S 3RD ST LLC' -> "Nic's 3rd St LLC" (str.title() gives "Nic'S 3Rd")."""
     s = tidy(s)
-    if s.isupper() or s.islower():
-        s = s.title()
-    return s
+    if not (s.isupper() or s.islower()):
+        return s
+    keep_upper = {"LLC", "LP", "LLP", "USA", "LA", "CA", "PCH", "II", "III", "IV", "BBQ", "DBA", "N", "S", "E", "W"}
+    def fix(m):
+        w = m.group(0)
+        return w if w.upper() in keep_upper and w.isupper() else w[0].upper() + w[1:].lower()
+    return re.sub(r"[A-Za-z][A-Za-z']*", fix, s)
 
 
 # ---------- geocoding with cache ----------
