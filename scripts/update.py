@@ -161,11 +161,12 @@ def title_case(s):
     s = tidy(s)
     if not (s.isupper() or s.islower()):
         return s
-    keep_upper = {"LLC", "LP", "LLP", "USA", "LA", "CA", "PCH", "II", "III", "IV", "BBQ", "DBA", "N", "S", "E", "W"}
+    keep_upper = {"LLC", "LP", "LLP", "USA", "PCH", "II", "III", "IV", "BBQ", "DBA", "N", "S", "E", "W"}
     def fix(m):
         w = m.group(0)
-        return w if w.upper() in keep_upper and w.isupper() else w[0].upper() + w[1:].lower()
-    return re.sub(r"[A-Za-z][A-Za-z']*", fix, s)
+        return w.upper() if w.upper() in keep_upper else w[0].upper() + w[1:]
+    # lowercase everything, then capitalize words not glued to a digit (so 3rd, 5th stay lowercase)
+    return re.sub(r"(?<![0-9A-Za-z'])[a-z][a-z']*", fix, s.lower())
 
 
 # ---------- geocoding with cache ----------
