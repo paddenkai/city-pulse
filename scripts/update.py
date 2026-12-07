@@ -40,11 +40,11 @@ RES_BUSINESS = "484fe63d-a388-43fa-9714-8601254afcf0"
 ABC_ZIP = "https://www.abc.ca.gov/wp-content/uploads/DailyExport-CSV.zip"
 CENSUS = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
 
-POLICE_HOURS = 72          # how far back police calls go
+POLICE_HOURS = 168         # how far back police calls go (the city feed runs about a day behind)
 PERMIT_DAYS = 45           # how far back permits go
 NEW_BUSINESS_DAYS = 60     # how long a newly-seen business stays "new"
 LIQUOR_ISSUED_DAYS = 120   # recently issued liquor licenses to show
-GEOCODE_PER_RUN = 80       # cap on Census lookups per run (cache fills over time)
+GEOCODE_PER_RUN = 400      # cap on Census lookups per run (cache fills over time)
 
 UA = {"User-Agent": "CityPulse/1.0 (personal open-data project)"}
 NOW = datetime.now(timezone.utc)
@@ -204,7 +204,20 @@ class Geocoder:
 
 # ---------- police calls ----------
 
-def fetch_police():
+def police_geo_address(loc):
+    """Turn '1000 BLOCK HILL ST' into '1050 HILL ST, Santa Monica, CA'. Intersections can't be geocoded."""
+    loc = tidy(loc).upper()
+    if not loc or "/" in loc:
+        return None
+    m = re.match(r"^(\d+)\s+BLOCK\s+(?:OF\s+)?(.+)$", loc)
+    if m:
+        loc = f"{int(m.group(1)) + 50} {m.group(2)}"
+    if not re.match(r"^\d", loc):
+        return None
+    return f"{loc}, Santa Monica, CA"
+
+
+def fetch_police(geo):
     cutoff = NOW - timedelta(hours=POLICE_HOURS)
     # Incident numbers start with the year (e.g. 26000012345), so sorting them gives newest first.
     # Sorting by received_time doesn't work: Postgres puts the many blank times first.
@@ -221,6 +234,10 @@ def fetch_police():
         if not t or t < cutoff:
             continue
         lat, lng = num(r.get("latitude")), num(r.get("longitude"))
+        if lat is None or lng is None:
+            q = police_geo_address(r.get("location"))
+            ll = geo.lookup(q) if q else None
+            lat, lng = (ll if ll else (None, None))
         call = tidy(r.get("call_type"))
         items.append({
             "id": f"pd-{r.get('incident_number')}",
@@ -491,136 +508,6 @@ def fetch_liquor(geo):
     return items
 
 
-# ---------- liquor licenses (CA ABC export) ----------
-
-ABC_TYPES = {
-    "01": "Beer manufacturer", "02": "Winegrower", "20": "Off-sale beer & wine (store)",
-    "21": "Off-sale general (liquor store)", "23": "Small brewery", "40": "On-sale beer",
-    "41": "Beer & wine (restaurant)", "42": "Beer & wine (bar/tavern)",
-    "47": "Full bar (restaurant)", "48": "Full bar (bar/nightclub)",
-    "57": "Special on-sale general", "58": "Caterer", "59": "Beer & wine (seasonal)",
-    "64": "Special on-sale general", "66": "Controlled access cabinet",
-    "68": "Portable bar", "70": "On-sale general restrictive service (hotel)",
-    "74": "Craft distiller", "75": "Brewpub", "77": "Event permit",
-    "80": "Bed & breakfast (wine)", "86": "Instructional tasting", "87": "Neighborhood restricted",
-    "90": "Music venue",
-}
-ON_SALE = {"40", "41", "42", "47", "48", "57", "64", "70", "75", "87", "90"}
-
-
-def norm(h):
-    return re.sub(r"[^a-z0-9]", "", h.lower())
-
-
-def pick(cols, *cands, exclude=()):
-    """Find a column whose normalized name contains all words of one candidate."""
-    for cand in cands:
-        parts = [norm(p) for p in cand.split()]
-        for c in cols:
-            n = norm(c)
-            if all(p in n for p in parts) and not any(norm(x) in n for x in exclude):
-                return c
-    return None
-
-
-def fetch_liquor(geo):
-    raw = http_get(ABC_ZIP, timeout=180)
-    zf = zipfile.ZipFile(io.BytesIO(raw))
-    DEBUG["abc_zip_files"] = [(i.filename, i.file_size) for i in zf.infolist()]
-    name = max((i for i in zf.infolist() if not i.is_dir()), key=lambda i: i.file_size).filename
-    text = zf.read(name).decode("latin-1")
-    lines = text.splitlines()
-    DEBUG["abc_first_lines"] = [l[:600] for l in lines[:4]]
-    # The header may not be on the first line; use the first line that looks like one.
-    start = next((i for i, l in enumerate(lines[:20]) if re.search(r"(?i)city", l) and l.count(",") > 5), 0)
-    reader = csv.DictReader(io.StringIO("\n".join(lines[start:])))
-    cols = [c.strip() for c in (reader.fieldnames or [])]
-    reader.fieldnames = cols
-    DEBUG["abc_columns"] = cols
-    log("ABC columns:", cols)
-
-    c_city = pick(cols, "prem city", "premises city", "city", exclude=("mail",))
-    c_addr = pick(cols, "prem addr 1", "prem addr", "premises address", "prem street", exclude=("mail", "2"))
-    c_zip = pick(cols, "prem zip", "premises zip", "zip", exclude=("mail",))
-    c_type = pick(cols, "license type", "lic type")
-    c_status = pick(cols, "type status", "status")
-    c_licapp = pick(cols, "lic or app", "licapp", "license or application")
-    c_file = pick(cols, "file number", "file num", "license number")
-    c_dba = pick(cols, "dba name", "dba")
-    c_owner = pick(cols, "primary name", "primary owner", "owner")
-    c_orig = pick(cols, "orig iss date", "original issue", "orig iss", "issue date")
-    log("ABC column map:", dict(city=c_city, addr=c_addr, zip=c_zip, type=c_type, status=c_status,
-                                licapp=c_licapp, file=c_file, dba=c_dba, owner=c_owner, orig=c_orig))
-    if not (c_city and c_addr and c_type):
-        raise RuntimeError("ABC export columns not recognized; see log for header")
-
-    seen_path = os.path.join(STATE, "liquor_seen.json")
-    seen = load_json(seen_path, None)
-    first_run = seen is None
-    seen = seen or {}
-    today = NOW.strftime("%Y-%m-%d")
-    issued_cutoff = NOW - timedelta(days=LIQUOR_ISSUED_DAYS)
-
-    items, current = [], set()
-    for r in reader:
-        if tidy(r.get(c_city)).upper() != "SANTA MONICA":
-            continue
-        ltype = tidy(r.get(c_type)).zfill(2)[-2:]
-        status = tidy(r.get(c_status)).upper() if c_status else ""
-        licapp = tidy(r.get(c_licapp)).upper() if c_licapp else ""
-        fileno = tidy(r.get(c_file)) if c_file else ""
-        key = f"{fileno}-{ltype}"
-        current.add(key)
-        if key not in seen:
-            seen[key] = "baseline" if first_run else today
-
-        orig = parse_dt(r.get(c_orig)) if c_orig else None
-        pending = licapp.startswith("APP") or "PEND" in status
-        recent = orig is not None and orig >= issued_cutoff and not pending
-        newly_seen = seen[key] not in ("baseline",) and seen[key] >= (NOW - timedelta(days=NEW_BUSINESS_DAYS)).strftime("%Y-%m-%d")
-        if not (pending or recent or newly_seen):
-            continue
-        if status and any(x in status for x in ("SUREND", "REVOK", "CANCEL", "EXPIR")):
-            continue
-
-        addr = tidy(r.get(c_addr))
-        zipc = tidy(r.get(c_zip))[:5] if c_zip else ""
-        ll = geo.lookup(f"{addr}, Santa Monica, CA {zipc}")
-        dba = title_case(r.get(c_dba)) if c_dba else ""
-        owner = title_case(r.get(c_owner)) if c_owner else ""
-
-        if pending:
-            stage, t = "Application pending", (parse_dt(seen[key]) if seen[key] != "baseline" else orig)
-        else:
-            stage, t = "Recently issued", orig
-        undated = t is None
-        t = t or NOW
-
-        items.append({
-            "id": f"abc-{key}",
-            "cat": "liquor",
-            "t": iso(t),
-            "title": dba or owner or "Liquor license",
-            "addr": title_case(addr),
-            "lat": ll[0] if ll else None, "lng": ll[1] if ll else None,
-            "d": {
-                "stage": stage,
-                "type": ltype,
-                "type_desc": ABC_TYPES.get(ltype, f"Type {ltype}"),
-                "on_sale": ltype in ON_SALE,
-                "full_bar": ltype in ("47", "48", "57", "64", "70"),
-                "status": status,
-                "owner": owner,
-                "file": fileno,
-                "undated": undated,
-            },
-        })
-
-    seen = {k: v for k, v in seen.items() if k in current}
-    save_json(seen_path, seen, pretty=True)
-    return items
-
-
 # ---------- main ----------
 
 def main():
@@ -634,7 +521,7 @@ def main():
     out_items, sources = [], {}
 
     jobs = [
-        ("police", fetch_police),
+        ("police", lambda: fetch_police(geo)),
         ("permit", fetch_permits),
         ("business", lambda: fetch_businesses(geo)),
         ("liquor", lambda: fetch_liquor(geo)),
