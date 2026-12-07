@@ -39,76 +39,77 @@
    27717673
   ]
  ],
- "generated_at": "2026-12-07T09:12:34Z",
+ "generated_at": "2026-12-07T09:18:34Z",
  "police_first_records": [
   {
-   "_id": 2105122,
-   "beat": "B001",
-   "call_type": "415 MUSIC",
-   "cleared_time": "0001-01-01T00:00:00",
-   "disposition": "UNFOUNDED",
-   "incident_date": "2024-03-16",
-   "incident_number": 24000026125,
-   "latitude": 0,
-   "location": "900 BLOCK PALISADES PARK",
-   "longitude": 0,
-   "received_time": null,
-   "reporting_district": "0B1N"
-  },
-  {
-   "_id": 2105110,
-   "beat": "B001",
-   "call_type": "415 AT A BUSINESS",
-   "cleared_time": "0001-01-01T00:00:00",
-   "disposition": "UNFOUNDED",
-   "incident_date": "2024-03-16",
-   "incident_number": 24000026113,
-   "latitude": 0,
-   "location": "700 WILSHIRE BLVD",
-   "longitude": 0,
-   "received_time": null,
-   "reporting_district": "0B1J"
-  },
-  {
-   "_id": 2105121,
+   "_id": 2307199,
    "beat": "B002",
-   "call_type": "PREF PKG VIOLATION",
-   "cleared_time": "0001-01-01T00:00:00",
-   "disposition": "UNFOUNDED",
-   "incident_date": "2024-03-16",
-   "incident_number": 24000026124,
+   "call_type": "ENCAMPMENT",
+   "cleared_time": "2026-12-05T23:51:17",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-05",
+   "incident_number": 26000118582,
    "latitude": 0,
-   "location": "2400 ASHLAND AVE",
+   "location": "1000 BLOCK HILL ST",
    "longitude": 0,
-   "received_time": null,
-   "reporting_district": "0B2E"
+   "received_time": "2026-12-05T23:37:28",
+   "reporting_district": "0B2B"
+  },
+  {
+   "_id": 2307198,
+   "beat": "B001",
+   "call_type": "TRESPASSING",
+   "cleared_time": "2026-12-05T23:34:20",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-05",
+   "incident_number": 26000118581,
+   "latitude": 0,
+   "location": "200 BLOCK BROADWAY",
+   "longitude": 0,
+   "received_time": "2026-12-05T23:27:13",
+   "reporting_district": "0B1K"
+  },
+  {
+   "_id": 2307197,
+   "beat": "B002",
+   "call_type": "PARTY",
+   "cleared_time": "2026-12-05T23:22:12",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-05",
+   "incident_number": 26000118579,
+   "latitude": 0,
+   "location": "11TH ST / MAPLE ST",
+   "longitude": 0,
+   "received_time": "2026-12-05T23:09:34",
+   "reporting_district": "0B2B"
   }
  ],
- "police_received_range": [
-  "",
-  ""
+ "police_incident_date_range": [
+  "2026-11-20",
+  "2026-12-05"
  ],
  "police_total_returned": 2500,
+ "police_with_received_time": 2500,
  "sources": {
   "business": {
    "count": 0,
    "ok": true,
-   "updated": "2026-12-07T09:12:34Z"
+   "updated": "2026-12-07T09:18:34Z"
   },
   "liquor": {
    "count": 124,
    "ok": true,
-   "updated": "2026-12-07T09:12:34Z"
+   "updated": "2026-12-07T09:18:34Z"
   },
   "permit": {
    "count": 357,
    "ok": true,
-   "updated": "2026-12-07T09:12:34Z"
+   "updated": "2026-12-07T09:18:34Z"
   },
   "police": {
-   "count": 0,
+   "count": 338,
    "ok": true,
-   "updated": "2026-12-07T09:12:34Z"
+   "updated": "2026-12-07T09:18:34Z"
   }
  }
 }
