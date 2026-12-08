@@ -28,65 +28,65 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Monday 7th of December 2026 02:50:19 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Tuesday 8th of December 2026 02:50:23 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "23,00679169,APP,PEND,\" \",\" \",P40,\"  \",Y,12,3710,09,\"WINGS&ARROW LLC\",\"9990 ALESMITH CT\",\" \",\"SAN DIEGO\",CA,92126-4200,\"MODERN TIMES\",\"1851 LAHOUD DR\",\" \",\"CARDIFF BY THE SEA\",CA,92007,\"SAN DIEGO\",0083.50",
-  "47,00547418,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,4111,25,\"RED LOBSTER HOSPITALITY LLC\",\"1210 EL CAMINO REAL\",\"PAD 4\",\"SAN BRUNO\",CA,94066,\"RED LOBSTER #0549\",\"450 S ORANGE AVE\",\"STE 800\",ORLANDO,FL,32801-3344,\"SAN MATEO\",6041.02"
+  "41,00680485,APP,PEND,\" \",\" \",P40,\"  \",Y,12,3610,07,\"BIRDCAGE COMICS CAFE LLC \",\"165 W HOSPITALITY LN\",\"STE 17\",\"SAN BERNARDINO\",CA,92408-3324,\"DIGITAL CAFE\",\"7000 FRANKLIN BLVD\",540,SACRAMENTO,CA,95823,\"SAN BERNARDINO\",0124.00",
+  "41,00658529,APP,PEND,\" \",\" \",P0,\"  \",Y,12,5602,12,\"OJAI ROOTS MARKET LLC \",\"315 N MONTGOMERY ST\",\" \",OJAI,CA,93023-2745,\"OJAI ROOTS MARKET LLC\",\"PO BOX 848\",\" \",OJAI,CA,93024,VENTURA,0009.03"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27717896
+   27704406
   ]
  ],
- "generated_at": "2026-12-08T08:08:45Z",
+ "generated_at": "2026-12-08T20:49:55Z",
  "police_first_records": [
   {
-   "_id": 2307348,
-   "beat": "B002",
-   "call_type": "ASSIST",
-   "cleared_time": "2026-12-07T00:06:25",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-06",
-   "incident_number": 26000118876,
+   "_id": 2307497,
+   "beat": "B001",
+   "call_type": "415 DISTURBING PEACE",
+   "cleared_time": "2026-12-08T00:05:34",
+   "disposition": "UNFOUNDED",
+   "incident_date": "2026-12-07",
+   "incident_number": 26000119147,
    "latitude": 0,
-   "location": "3200 BLOCK DONALD DOUGLAS LOOP S",
+   "location": "1600 BLOCK OCEAN FRONT WALK",
    "longitude": 0,
-   "received_time": "2026-12-06T23:23:08",
-   "reporting_district": "0B2D"
+   "received_time": "2026-12-07T23:48:54",
+   "reporting_district": ""
   },
   {
-   "_id": 2307347,
-   "beat": "B003",
-   "call_type": "THREATS REPORT",
-   "cleared_time": "2026-12-07T00:49:08",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-06",
-   "incident_number": 26000118875,
+   "_id": 2307498,
+   "beat": "B001",
+   "call_type": "MUNI CODE VIOLATION",
+   "cleared_time": "2026-12-07T23:55:34",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-07",
+   "incident_number": 26000119146,
    "latitude": 0,
-   "location": "COLORADO AVE / LINCOLN BLVD",
+   "location": "1500 BLOCK PALISADES PARK",
    "longitude": 0,
-   "received_time": "2026-12-06T23:11:23",
-   "reporting_district": "0B1H"
+   "received_time": "2026-12-07T23:50:33",
+   "reporting_district": "0B1L"
   },
   {
-   "_id": 2307346,
-   "beat": "B003",
-   "call_type": "415 MUSIC",
-   "cleared_time": "2026-12-07T00:53:14",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-06",
-   "incident_number": 26000118874,
+   "_id": 2307496,
+   "beat": "B001",
+   "call_type": "LOITERING",
+   "cleared_time": "2026-12-07T23:54:56",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-07",
+   "incident_number": 26000119140,
    "latitude": 0,
-   "location": "FRANKLIN ST / ARIZONA AVE",
+   "location": "1400 BLOCK OCEAN AVE",
    "longitude": 0,
-   "received_time": "2026-12-06T23:05:48",
-   "reporting_district": "0B3A"
+   "received_time": "2026-12-07T23:10:31",
+   "reporting_district": "0B1L"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-20",
-  "2026-12-06"
+  "2026-11-21",
+  "2026-12-07"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
@@ -94,22 +94,22 @@
   "business": {
    "count": 0,
    "ok": true,
-   "updated": "2026-12-08T08:08:45Z"
+   "updated": "2026-12-08T20:49:55Z"
   },
   "liquor": {
    "count": 73,
    "ok": true,
-   "updated": "2026-12-08T08:08:45Z"
+   "updated": "2026-12-08T20:49:55Z"
   },
   "permit": {
-   "count": 357,
+   "count": 377,
    "ok": true,
-   "updated": "2026-12-08T08:08:45Z"
+   "updated": "2026-12-08T20:49:55Z"
   },
   "police": {
-   "count": 981,
+   "count": 1046,
    "ok": true,
-   "updated": "2026-12-08T08:08:45Z"
+   "updated": "2026-12-08T20:49:55Z"
   }
  }
 }
