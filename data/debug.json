@@ -39,7 +39,7 @@
    27704406
   ]
  ],
- "generated_at": "2026-12-08T20:49:55Z",
+ "generated_at": "2026-12-09T05:38:13Z",
  "police_first_records": [
   {
    "_id": 2307497,
@@ -94,22 +94,22 @@
   "business": {
    "count": 0,
    "ok": true,
-   "updated": "2026-12-08T20:49:55Z"
+   "updated": "2026-12-09T05:38:13Z"
   },
   "liquor": {
    "count": 73,
    "ok": true,
-   "updated": "2026-12-08T20:49:55Z"
+   "updated": "2026-12-09T05:38:13Z"
   },
   "permit": {
    "count": 377,
    "ok": true,
-   "updated": "2026-12-08T20:49:55Z"
+   "updated": "2026-12-09T05:38:13Z"
   },
   "police": {
-   "count": 1046,
+   "count": 1009,
    "ok": true,
-   "updated": "2026-12-08T20:49:55Z"
+   "updated": "2026-12-09T05:38:13Z"
   }
  }
 }
