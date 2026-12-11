@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Thursday 10th of December 2026 02:50:20 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Friday 11th of December 2026 02:50:25 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "20,00466320,LIC,ACTIVE,03-JUN-2008,31-MAY-2027,P0,\"  \",Y,12,1004,21,\"BABA NANAK CORPORATION\",\"125 E SUMNER AVE\",\" \",FOWLER,CA,93625-9678,\"JOHNNY QUIK FOOD STORE 189\",\"2568 RALL AVE\",\" \",CLOVIS,CA,93611-8936,FRESNO,0017.00",
-  "23,00588308,LIC,ACTIVE,09-AUG-2018,31-JUL-2027,P40,\"  \",Y,12,4310,25,\"KELLY BREWING CO INC\",\"70 E 4TH ST\",\" \",\"MORGAN HILL\",CA,95037-3600,\"KELLY BREWING COMPANY\",\" \",\" \",\" \",\" \",\" \",\"SANTA CLARA\",5123.14"
+  "47,00544274,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,5607,12,\"KIN SUSHI INC\",\"951 S WESTLAKE BLVD\",114-116,\"THOUSAND OAKS\",CA,91361,\"SUSHI PLANET\",\" \",\" \",\" \",\" \",\" \",VENTURA,0059.06",
+  "20,00489448,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,1933,05,\"MISSION HILLS MARKET INC\",\"15340 CHATSWORTH ST\",\" \",\"MISSION HILLS\",CA,91345-2041,\"MISSION HILLS MARKET INC\",\" \",\" \",\" \",\" \",\" \",\"LOS ANGELES\",1096.04"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27705646
+   27735588
   ]
  ],
- "generated_at": "2026-12-11T02:52:50Z",
+ "generated_at": "2026-12-11T19:21:58Z",
  "police_first_records": [
   {
-   "_id": 2307880,
-   "beat": "B001",
+   "_id": 2308086,
+   "beat": "B003",
    "call_type": "415 AT A BUSINESS",
-   "cleared_time": "2026-12-09T23:58:56",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-09",
-   "incident_number": 26000119785,
+   "cleared_time": "2026-12-11T00:09:37",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-10",
+   "incident_number": 26000120155,
    "latitude": 0,
-   "location": "1500 BLOCK 2ND ST",
+   "location": "1900 BLOCK PICO BLVD",
    "longitude": 0,
-   "received_time": "2026-12-09T23:44:21",
-   "reporting_district": "0B1L"
+   "received_time": "2026-12-10T23:50:15",
+   "reporting_district": "0B3D"
   },
   {
-   "_id": 2307879,
-   "beat": "B001",
-   "call_type": "9-1-1 HANG UP",
-   "cleared_time": "2026-12-09T23:46:54",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-09",
-   "incident_number": 26000119784,
+   "_id": 2308084,
+   "beat": "B002",
+   "call_type": "415 REPORT",
+   "cleared_time": "2026-12-11T00:15:59",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-10",
+   "incident_number": 26000120152,
    "latitude": 0,
-   "location": "2100 BLOCK OCEAN AVE",
+   "location": "2900 BLOCK PICO BLVD",
    "longitude": 0,
-   "received_time": "2026-12-09T23:42:45",
-   "reporting_district": "0B1F"
+   "received_time": "2026-12-10T23:36:40",
+   "reporting_district": "0B2E"
   },
   {
-   "_id": 2307878,
+   "_id": 2308085,
    "beat": "B001",
-   "call_type": "415 DISTURBING PEACE",
-   "cleared_time": "2026-12-09T23:50:43",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-09",
-   "incident_number": 26000119783,
+   "call_type": "LEWD CONDUCT",
+   "cleared_time": "2026-12-10T23:57:04",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-10",
+   "incident_number": 26000120151,
    "latitude": 0,
-   "location": "200 BLOCK PALISADES PARK",
+   "location": "APPIAN WAY / PACIFIC TE",
    "longitude": 0,
-   "received_time": "2026-12-09T23:21:09",
-   "reporting_district": "0B1O"
+   "received_time": "2026-12-10T23:41:28",
+   "reporting_district": "0B1G"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-24",
-  "2026-12-09"
+  "2026-11-25",
+  "2026-12-10"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 126,
+   "count": 181,
    "ok": true,
-   "updated": "2026-12-11T02:52:50Z"
+   "updated": "2026-12-11T19:21:58Z"
   },
   "liquor": {
    "count": 72,
    "ok": true,
-   "updated": "2026-12-11T02:52:50Z"
+   "updated": "2026-12-11T19:21:58Z"
   },
   "permit": {
-   "count": 388,
+   "count": 386,
    "ok": true,
-   "updated": "2026-12-11T02:52:50Z"
+   "updated": "2026-12-11T19:21:58Z"
   },
   "police": {
-   "count": 1055,
+   "count": 1168,
    "ok": true,
-   "updated": "2026-12-11T02:52:50Z"
+   "updated": "2026-12-11T19:21:58Z"
   }
  }
 }
