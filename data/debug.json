@@ -28,65 +28,65 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Wednesday 9th of December 2026 02:50:20 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Thursday 10th of December 2026 02:50:20 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "47,00662963,APP,PEND,\" \",\" \",P40,\"  \",Y,12,4803,22,\"JALAPENOS MEXICAN FOOD FAIRFIELD INC.\",\"2390 N TEXAS ST \",\" \",FAIRFIELD,CA,94533,\" \",\"PO BOX 6495\",\" \",VALLEJO,CA,94591,SOLANO,2526.06",
-  "47,00516472,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,4502,31,\"FINE DINING CONCEPTS INC\",\"202 HEMSTED DR\",\" \",REDDING,CA,96002-0912,\"VIEW 202\",\"400 REDCLIFF DR\",\" \",REDDING,CA,96002-0116,SHASTA,0103.00"
+  "20,00466320,LIC,ACTIVE,03-JUN-2008,31-MAY-2027,P0,\"  \",Y,12,1004,21,\"BABA NANAK CORPORATION\",\"125 E SUMNER AVE\",\" \",FOWLER,CA,93625-9678,\"JOHNNY QUIK FOOD STORE 189\",\"2568 RALL AVE\",\" \",CLOVIS,CA,93611-8936,FRESNO,0017.00",
+  "23,00588308,LIC,ACTIVE,09-AUG-2018,31-JUL-2027,P40,\"  \",Y,12,4310,25,\"KELLY BREWING CO INC\",\"70 E 4TH ST\",\" \",\"MORGAN HILL\",CA,95037-3600,\"KELLY BREWING COMPANY\",\" \",\" \",\" \",\" \",\" \",\"SANTA CLARA\",5123.14"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27700722
+   27705646
   ]
  ],
- "generated_at": "2026-12-10T09:28:52Z",
+ "generated_at": "2026-12-11T02:52:50Z",
  "police_first_records": [
   {
-   "_id": 2307682,
-   "beat": "B004",
-   "call_type": "ASSIST",
-   "cleared_time": "2026-12-08T23:55:58",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-08",
-   "incident_number": 26000119478,
+   "_id": 2307880,
+   "beat": "B001",
+   "call_type": "415 AT A BUSINESS",
+   "cleared_time": "2026-12-09T23:58:56",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-09",
+   "incident_number": 26000119785,
    "latitude": 0,
-   "location": "2400 BLOCK WILSHIRE BLVD",
+   "location": "1500 BLOCK 2ND ST",
    "longitude": 0,
-   "received_time": "2026-12-08T23:53:06",
-   "reporting_district": "0B4F"
+   "received_time": "2026-12-09T23:44:21",
+   "reporting_district": "0B1L"
   },
   {
-   "_id": 2307681,
-   "beat": "B003",
+   "_id": 2307879,
+   "beat": "B001",
+   "call_type": "9-1-1 HANG UP",
+   "cleared_time": "2026-12-09T23:46:54",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-09",
+   "incident_number": 26000119784,
+   "latitude": 0,
+   "location": "2100 BLOCK OCEAN AVE",
+   "longitude": 0,
+   "received_time": "2026-12-09T23:42:45",
+   "reporting_district": "0B1F"
+  },
+  {
+   "_id": 2307878,
+   "beat": "B001",
    "call_type": "415 DISTURBING PEACE",
-   "cleared_time": "2026-12-08T23:44:10",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-08",
-   "incident_number": 26000119474,
+   "cleared_time": "2026-12-09T23:50:43",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-09",
+   "incident_number": 26000119783,
    "latitude": 0,
-   "location": "1900 BLOCK PICO BLVD",
+   "location": "200 BLOCK PALISADES PARK",
    "longitude": 0,
-   "received_time": "2026-12-08T23:30:07",
-   "reporting_district": "0B3D"
-  },
-  {
-   "_id": 2307680,
-   "beat": "B004",
-   "call_type": "415 MUSIC",
-   "cleared_time": "2026-12-09T00:55:46",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-08",
-   "incident_number": 26000119473,
-   "latitude": 0,
-   "location": "200 BLOCK MARGUERITA AVE",
-   "longitude": 0,
-   "received_time": "2026-12-08T23:25:55",
-   "reporting_district": "0B4C"
+   "received_time": "2026-12-09T23:21:09",
+   "reporting_district": "0B1O"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-23",
-  "2026-12-08"
+  "2026-11-24",
+  "2026-12-09"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
@@ -94,22 +94,22 @@
   "business": {
    "count": 126,
    "ok": true,
-   "updated": "2026-12-10T09:28:52Z"
+   "updated": "2026-12-11T02:52:50Z"
   },
   "liquor": {
    "count": 72,
    "ok": true,
-   "updated": "2026-12-10T09:28:52Z"
+   "updated": "2026-12-11T02:52:50Z"
   },
   "permit": {
-   "count": 380,
+   "count": 388,
    "ok": true,
-   "updated": "2026-12-10T09:28:52Z"
+   "updated": "2026-12-11T02:52:50Z"
   },
   "police": {
-   "count": 1013,
+   "count": 1055,
    "ok": true,
-   "updated": "2026-12-10T09:28:52Z"
+   "updated": "2026-12-11T02:52:50Z"
   }
  }
 }
