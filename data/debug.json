@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Saturday 12th of December 2026 02:50:24 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Sunday 13th of December 2026 02:50:22 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "12,00425644,APP,ACTIVE,\" \",\" \",P40,001,N,12,4502,31,\"REDDING DISTRIBUTING COMPANY\",\"6450 LOCKHEED DR\",\" \",REDDING,CA,96002,\"REDDING DISTRIBUTING COMPANY\",\"PO BOX 492515\",\" \",REDDING,CA,96049-2515,SHASTA,0115.00",
-  "58,00424619,APP,ACTIVE,\" \",\" \",P40,001,N,12,1933,04,\"IHG MANAGEMENT MARYLAND LLC\",\"5985 W CENTURY BLVD\",\" \",\"LOS ANGELES\",CA,90045-5477,\"CROWNE PLAZA LOS ANGELES AIRPORT\",\"3 RAVINIA DR 100\",\"C/O INTERCONTINENTAL HOTELS\",ATLANTA,GA,30346-2121,\"LOS ANGELES\",9800.28"
+  "21,00682497,APP,PEND,\" \",\" \",\" \",\"  \",Y,12,\" \",23,\"AMRJS INC\",\" \",\" \",\" \",\" \",\" \",\" \",\"1302 EARLHAM LN\",\" \",LINCOLN,CA,95648,\" \",\" \"",
+  "47,00684182,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1933,05,\"4100 CAHUENGA RESTAURANT LLC\",\"4100-10 CAHUENGA BLVD\",\" \",\"NORTH HOLLYWOOD\",CA,91602-2831,\"CA DEL SOLE\",\"3012 RIVERSIDE DR\",\" \",\"LOS ANGELES\",CA,90039,\"LOS ANGELES\",1431.01"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27755009
+   27757875
   ]
  ],
- "generated_at": "2026-12-13T02:16:20Z",
+ "generated_at": "2026-12-13T16:38:07Z",
  "police_first_records": [
   {
-   "_id": 2308296,
+   "_id": 2308488,
    "beat": "B002",
-   "call_type": "MUNI CODE VIOLATION",
-   "cleared_time": "2026-12-12T00:06:40",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-11",
-   "incident_number": 26000120552,
+   "call_type": "INDECNT EXPOSURE NOW",
+   "cleared_time": "2026-12-13T00:17:15",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-12",
+   "incident_number": 26000120878,
    "latitude": 0,
-   "location": "2600 BLOCK 3RD ST",
+   "location": "BICKNELL AVE / MAIN ST",
    "longitude": 0,
-   "received_time": "2026-12-11T23:52:35",
+   "received_time": "2026-12-12T23:59:08",
    "reporting_district": "0B2A"
   },
   {
-   "_id": 2308295,
+   "_id": 2308487,
    "beat": "B001",
-   "call_type": "DOWN PERSON PD USE",
-   "cleared_time": "2026-12-12T00:01:24",
+   "call_type": "RECKLESS DRIVING",
+   "cleared_time": "2026-12-12T23:52:23",
    "disposition": "GOA/UTL",
-   "incident_date": "2026-12-11",
-   "incident_number": 26000120551,
+   "incident_date": "2026-12-12",
+   "incident_number": 26000120874,
    "latitude": 0,
-   "location": "1400 BLOCK 4TH ST",
+   "location": "OCEAN AVE / MOOMAT AHIKO WAY",
    "longitude": 0,
-   "received_time": "2026-12-11T23:49:09",
-   "reporting_district": "0B1K"
+   "received_time": "2026-12-12T23:36:51",
+   "reporting_district": "0B1G"
   },
   {
-   "_id": 2308294,
-   "beat": "B002",
-   "call_type": "415 DISTURBING PEACE",
-   "cleared_time": "2026-12-11T23:51:52",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-11",
-   "incident_number": 26000120548,
+   "_id": 2308486,
+   "beat": "B003",
+   "call_type": "VEH PARKED IN ALLEY",
+   "cleared_time": "2026-12-13T00:04:24",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-12",
+   "incident_number": 26000120873,
    "latitude": 0,
-   "location": "800 BLOCK PICO BLVD",
+   "location": "2000 BLOCK 20TH CT",
    "longitude": 0,
-   "received_time": "2026-12-11T23:32:53",
-   "reporting_district": "0B2B"
+   "received_time": "2026-12-12T23:35:45",
+   "reporting_district": "0B3E"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-26",
-  "2026-12-11"
+  "2026-11-28",
+  "2026-12-12"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 211,
+   "count": 226,
    "ok": true,
-   "updated": "2026-12-13T02:16:20Z"
+   "updated": "2026-12-13T16:38:07Z"
   },
   "liquor": {
    "count": 71,
    "ok": true,
-   "updated": "2026-12-13T02:16:20Z"
+   "updated": "2026-12-13T16:38:07Z"
   },
   "permit": {
-   "count": 371,
+   "count": 360,
    "ok": true,
-   "updated": "2026-12-13T02:16:20Z"
+   "updated": "2026-12-13T16:38:07Z"
   },
   "police": {
-   "count": 1119,
+   "count": 1258,
    "ok": true,
-   "updated": "2026-12-13T02:16:20Z"
+   "updated": "2026-12-13T16:38:07Z"
   }
  }
 }
