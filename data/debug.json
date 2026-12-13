@@ -28,65 +28,65 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Friday 11th of December 2026 02:50:25 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Saturday 12th of December 2026 02:50:24 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "47,00544274,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,5607,12,\"KIN SUSHI INC\",\"951 S WESTLAKE BLVD\",114-116,\"THOUSAND OAKS\",CA,91361,\"SUSHI PLANET\",\" \",\" \",\" \",\" \",\" \",VENTURA,0059.06",
-  "20,00489448,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,1933,05,\"MISSION HILLS MARKET INC\",\"15340 CHATSWORTH ST\",\" \",\"MISSION HILLS\",CA,91345-2041,\"MISSION HILLS MARKET INC\",\" \",\" \",\" \",\" \",\" \",\"LOS ANGELES\",1096.04"
+  "12,00425644,APP,ACTIVE,\" \",\" \",P40,001,N,12,4502,31,\"REDDING DISTRIBUTING COMPANY\",\"6450 LOCKHEED DR\",\" \",REDDING,CA,96002,\"REDDING DISTRIBUTING COMPANY\",\"PO BOX 492515\",\" \",REDDING,CA,96049-2515,SHASTA,0115.00",
+  "58,00424619,APP,ACTIVE,\" \",\" \",P40,001,N,12,1933,04,\"IHG MANAGEMENT MARYLAND LLC\",\"5985 W CENTURY BLVD\",\" \",\"LOS ANGELES\",CA,90045-5477,\"CROWNE PLAZA LOS ANGELES AIRPORT\",\"3 RAVINIA DR 100\",\"C/O INTERCONTINENTAL HOTELS\",ATLANTA,GA,30346-2121,\"LOS ANGELES\",9800.28"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27735588
+   27755009
   ]
  ],
- "generated_at": "2026-12-12T10:17:34Z",
+ "generated_at": "2026-12-13T02:16:20Z",
  "police_first_records": [
   {
-   "_id": 2308086,
-   "beat": "B003",
-   "call_type": "415 AT A BUSINESS",
-   "cleared_time": "2026-12-11T00:09:37",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-10",
-   "incident_number": 26000120155,
-   "latitude": 0,
-   "location": "1900 BLOCK PICO BLVD",
-   "longitude": 0,
-   "received_time": "2026-12-10T23:50:15",
-   "reporting_district": "0B3D"
-  },
-  {
-   "_id": 2308084,
+   "_id": 2308296,
    "beat": "B002",
-   "call_type": "415 REPORT",
-   "cleared_time": "2026-12-11T00:15:59",
+   "call_type": "MUNI CODE VIOLATION",
+   "cleared_time": "2026-12-12T00:06:40",
    "disposition": "ADVISED",
-   "incident_date": "2026-12-10",
-   "incident_number": 26000120152,
+   "incident_date": "2026-12-11",
+   "incident_number": 26000120552,
    "latitude": 0,
-   "location": "2900 BLOCK PICO BLVD",
+   "location": "2600 BLOCK 3RD ST",
    "longitude": 0,
-   "received_time": "2026-12-10T23:36:40",
-   "reporting_district": "0B2E"
+   "received_time": "2026-12-11T23:52:35",
+   "reporting_district": "0B2A"
   },
   {
-   "_id": 2308085,
+   "_id": 2308295,
    "beat": "B001",
-   "call_type": "LEWD CONDUCT",
-   "cleared_time": "2026-12-10T23:57:04",
+   "call_type": "DOWN PERSON PD USE",
+   "cleared_time": "2026-12-12T00:01:24",
    "disposition": "GOA/UTL",
-   "incident_date": "2026-12-10",
-   "incident_number": 26000120151,
+   "incident_date": "2026-12-11",
+   "incident_number": 26000120551,
    "latitude": 0,
-   "location": "APPIAN WAY / PACIFIC TE",
+   "location": "1400 BLOCK 4TH ST",
    "longitude": 0,
-   "received_time": "2026-12-10T23:41:28",
-   "reporting_district": "0B1G"
+   "received_time": "2026-12-11T23:49:09",
+   "reporting_district": "0B1K"
+  },
+  {
+   "_id": 2308294,
+   "beat": "B002",
+   "call_type": "415 DISTURBING PEACE",
+   "cleared_time": "2026-12-11T23:51:52",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-11",
+   "incident_number": 26000120548,
+   "latitude": 0,
+   "location": "800 BLOCK PICO BLVD",
+   "longitude": 0,
+   "received_time": "2026-12-11T23:32:53",
+   "reporting_district": "0B2B"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-25",
-  "2026-12-10"
+  "2026-11-26",
+  "2026-12-11"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
@@ -94,22 +94,22 @@
   "business": {
    "count": 211,
    "ok": true,
-   "updated": "2026-12-12T10:17:34Z"
+   "updated": "2026-12-13T02:16:20Z"
   },
   "liquor": {
    "count": 71,
    "ok": true,
-   "updated": "2026-12-12T10:17:34Z"
+   "updated": "2026-12-13T02:16:20Z"
   },
   "permit": {
    "count": 371,
    "ok": true,
-   "updated": "2026-12-12T10:17:34Z"
+   "updated": "2026-12-13T02:16:20Z"
   },
   "police": {
-   "count": 1026,
+   "count": 1119,
    "ok": true,
-   "updated": "2026-12-12T10:17:34Z"
+   "updated": "2026-12-13T02:16:20Z"
   }
  }
 }
