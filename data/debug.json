@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Sunday 13th of December 2026 02:50:22 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Monday 14th of December 2026 02:50:22 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "21,00682497,APP,PEND,\" \",\" \",\" \",\"  \",Y,12,\" \",23,\"AMRJS INC\",\" \",\" \",\" \",\" \",\" \",\" \",\"1302 EARLHAM LN\",\" \",LINCOLN,CA,95648,\" \",\" \"",
-  "47,00684182,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1933,05,\"4100 CAHUENGA RESTAURANT LLC\",\"4100-10 CAHUENGA BLVD\",\" \",\"NORTH HOLLYWOOD\",CA,91602-2831,\"CA DEL SOLE\",\"3012 RIVERSIDE DR\",\" \",\"LOS ANGELES\",CA,90039,\"LOS ANGELES\",1431.01"
+  "21,00644656,LIC,ACTIVE,05-APR-2023,31-DEC-2026,P40,\"  \",Y,12,1501,06,\"DEAR DIBWAN INC\",\"805 34TH ST\",\" \",BAKERSFIELD,CA,93301,\"FASTRIP FOOD STORE #346\",\"805 34TH ST\",\" \",BAKERSFIELD,CA,93301,KERN,0006.03",
+  "21,00645845,LIC,ACTIVE,20-APR-2023,31-MAR-2027,P40,\"  \",Y,12,3709,09,\"THE WAVE WINE AND SPIRITS INC\",\"3549 MISSION AVE A\",\" \",OCEANSIDE,CA,92058-1408,\"MIKE'S LIQUOR\",\"1820 ELAN LN\",\" \",\"EL CAJON\",CA,92019,\"SAN DIEGO\",0185.10"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27757875
+   27757761
   ]
  ],
- "generated_at": "2026-12-14T07:01:55Z",
+ "generated_at": "2026-12-15T03:30:50Z",
  "police_first_records": [
   {
-   "_id": 2308488,
+   "_id": 2308662,
    "beat": "B002",
-   "call_type": "INDECNT EXPOSURE NOW",
-   "cleared_time": "2026-12-13T00:17:15",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-12",
-   "incident_number": 26000120878,
+   "call_type": "415 DISTURBING PEACE",
+   "cleared_time": "2026-12-14T00:07:33",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-13",
+   "incident_number": 26000121156,
    "latitude": 0,
-   "location": "BICKNELL AVE / MAIN ST",
+   "location": "800 BLOCK PICO BLVD",
    "longitude": 0,
-   "received_time": "2026-12-12T23:59:08",
-   "reporting_district": "0B2A"
+   "received_time": "2026-12-13T23:30:36",
+   "reporting_district": "0B2B"
   },
   {
-   "_id": 2308487,
-   "beat": "B001",
-   "call_type": "RECKLESS DRIVING",
-   "cleared_time": "2026-12-12T23:52:23",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-12",
-   "incident_number": 26000120874,
+   "_id": 2308661,
+   "beat": "B004",
+   "call_type": "459 AUDIBLE ALARM",
+   "cleared_time": "2026-12-13T23:31:47",
+   "disposition": "CANCEL",
+   "incident_date": "2026-12-13",
+   "incident_number": 26000121155,
    "latitude": 0,
-   "location": "OCEAN AVE / MOOMAT AHIKO WAY",
+   "location": "200 BLOCK 21ST ST",
    "longitude": 0,
-   "received_time": "2026-12-12T23:36:51",
-   "reporting_district": "0B1G"
+   "received_time": "2026-12-13T23:25:56",
+   "reporting_district": "0B4A"
   },
   {
-   "_id": 2308486,
+   "_id": 2308658,
    "beat": "B003",
-   "call_type": "VEH PARKED IN ALLEY",
-   "cleared_time": "2026-12-13T00:04:24",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-12",
-   "incident_number": 26000120873,
+   "call_type": "ASSIST",
+   "cleared_time": "2026-12-14T00:08:42",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-13",
+   "incident_number": 26000121154,
    "latitude": 0,
-   "location": "2000 BLOCK 20TH CT",
+   "location": "1400 BLOCK 17TH ST",
    "longitude": 0,
-   "received_time": "2026-12-12T23:35:45",
-   "reporting_district": "0B3E"
+   "received_time": "2026-12-13T23:20:43",
+   "reporting_district": "0B3B"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-28",
-  "2026-12-12"
+  "2026-11-29",
+  "2026-12-13"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 226,
+   "count": 256,
    "ok": true,
-   "updated": "2026-12-14T07:01:55Z"
+   "updated": "2026-12-15T03:30:50Z"
   },
   "liquor": {
    "count": 71,
    "ok": true,
-   "updated": "2026-12-14T07:01:55Z"
+   "updated": "2026-12-15T03:30:50Z"
   },
   "permit": {
-   "count": 360,
+   "count": 361,
    "ok": true,
-   "updated": "2026-12-14T07:01:55Z"
+   "updated": "2026-12-15T03:30:50Z"
   },
   "police": {
-   "count": 1144,
+   "count": 1181,
    "ok": true,
-   "updated": "2026-12-14T07:01:55Z"
+   "updated": "2026-12-15T03:30:50Z"
   }
  }
 }
