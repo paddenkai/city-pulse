@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Monday 14th of December 2026 02:50:22 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Tuesday 15th of December 2026 02:50:26 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "21,00644656,LIC,ACTIVE,05-APR-2023,31-DEC-2026,P40,\"  \",Y,12,1501,06,\"DEAR DIBWAN INC\",\"805 34TH ST\",\" \",BAKERSFIELD,CA,93301,\"FASTRIP FOOD STORE #346\",\"805 34TH ST\",\" \",BAKERSFIELD,CA,93301,KERN,0006.03",
-  "21,00645845,LIC,ACTIVE,20-APR-2023,31-MAR-2027,P40,\"  \",Y,12,3709,09,\"THE WAVE WINE AND SPIRITS INC\",\"3549 MISSION AVE A\",\" \",OCEANSIDE,CA,92058-1408,\"MIKE'S LIQUOR\",\"1820 ELAN LN\",\" \",\"EL CAJON\",CA,92019,\"SAN DIEGO\",0185.10"
+  "47,00196379,LIC,ACTIVE,20-JAN-1987,30-SEP-2027,P0,004,N,12,1967,02,\"CALIFORNIA COMMERCE CLUB INC\",\"6121-6131 TELEGRAPH RD\",\" \",COMMERCE,CA,90040,\"COMMERCE CASINO\",\"6131 E TELEGRAPH RD\",\" \",COMMERCE,CA,90040-2501,\"LOS ANGELES\",5323.03",
+  "68,00196379,LIC,ACTIVE,20-JAN-1987,30-SEP-2027,P0,008,N,12,1967,02,\"CALIFORNIA COMMERCE CLUB INC\",\"6121-6131 TELEGRAPH RD\",\" \",COMMERCE,CA,90040,\"COMMERCE CASINO\",\"6131 E TELEGRAPH RD\",\" \",COMMERCE,CA,90040-2501,\"LOS ANGELES\",5323.03"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27757761
+   27760922
   ]
  ],
- "generated_at": "2026-12-15T03:30:50Z",
+ "generated_at": "2026-12-15T23:45:54Z",
  "police_first_records": [
   {
-   "_id": 2308662,
-   "beat": "B002",
-   "call_type": "415 DISTURBING PEACE",
-   "cleared_time": "2026-12-14T00:07:33",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-13",
-   "incident_number": 26000121156,
-   "latitude": 0,
-   "location": "800 BLOCK PICO BLVD",
-   "longitude": 0,
-   "received_time": "2026-12-13T23:30:36",
-   "reporting_district": "0B2B"
-  },
-  {
-   "_id": 2308661,
+   "_id": 2308842,
    "beat": "B004",
    "call_type": "459 AUDIBLE ALARM",
-   "cleared_time": "2026-12-13T23:31:47",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-13",
-   "incident_number": 26000121155,
+   "cleared_time": "2026-12-15T00:18:49",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-14",
+   "incident_number": 26000121450,
    "latitude": 0,
-   "location": "200 BLOCK 21ST ST",
+   "location": "1200 BLOCK MONTANA AVE",
    "longitude": 0,
-   "received_time": "2026-12-13T23:25:56",
-   "reporting_district": "0B4A"
+   "received_time": "2026-12-14T23:52:00",
+   "reporting_district": "0B4B"
   },
   {
-   "_id": 2308658,
+   "_id": 2308841,
    "beat": "B003",
-   "call_type": "ASSIST",
-   "cleared_time": "2026-12-14T00:08:42",
-   "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-13",
-   "incident_number": 26000121154,
+   "call_type": "FIGHT",
+   "cleared_time": "2026-12-14T23:37:33",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-14",
+   "incident_number": 26000121447,
    "latitude": 0,
-   "location": "1400 BLOCK 17TH ST",
+   "location": "14TH ST / MICHIGAN AVE",
    "longitude": 0,
-   "received_time": "2026-12-13T23:20:43",
-   "reporting_district": "0B3B"
+   "received_time": "2026-12-14T23:16:09",
+   "reporting_district": "0B3D"
+  },
+  {
+   "_id": 2308840,
+   "beat": "B003",
+   "call_type": "SUSPICIOUS PERSON",
+   "cleared_time": "2026-12-14T23:47:57",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-14",
+   "incident_number": 26000121446,
+   "latitude": 0,
+   "location": "CLOVERFIELD BLVD / KANSAS AVE",
+   "longitude": 0,
+   "received_time": "2026-12-14T23:05:13",
+   "reporting_district": "0B3E"
   }
  ],
  "police_incident_date_range": [
-  "2026-11-29",
-  "2026-12-13"
+  "2026-11-30",
+  "2026-12-14"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 256,
+   "count": 323,
    "ok": true,
-   "updated": "2026-12-15T03:30:50Z"
+   "updated": "2026-12-15T23:45:54Z"
   },
   "liquor": {
-   "count": 71,
+   "count": 70,
    "ok": true,
-   "updated": "2026-12-15T03:30:50Z"
+   "updated": "2026-12-15T23:45:54Z"
   },
   "permit": {
-   "count": 361,
+   "count": 371,
    "ok": true,
-   "updated": "2026-12-15T03:30:50Z"
+   "updated": "2026-12-15T23:45:54Z"
   },
   "police": {
-   "count": 1181,
+   "count": 1231,
    "ok": true,
-   "updated": "2026-12-15T03:30:50Z"
+   "updated": "2026-12-15T23:45:54Z"
   }
  }
 }
