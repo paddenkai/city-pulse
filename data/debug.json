@@ -28,18 +28,18 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Tuesday 15th of December 2026 02:50:26 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Wednesday 16th of December 2026 02:50:22 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "47,00196379,LIC,ACTIVE,20-JAN-1987,30-SEP-2027,P0,004,N,12,1967,02,\"CALIFORNIA COMMERCE CLUB INC\",\"6121-6131 TELEGRAPH RD\",\" \",COMMERCE,CA,90040,\"COMMERCE CASINO\",\"6131 E TELEGRAPH RD\",\" \",COMMERCE,CA,90040-2501,\"LOS ANGELES\",5323.03",
-  "68,00196379,LIC,ACTIVE,20-JAN-1987,30-SEP-2027,P0,008,N,12,1967,02,\"CALIFORNIA COMMERCE CLUB INC\",\"6121-6131 TELEGRAPH RD\",\" \",COMMERCE,CA,90040,\"COMMERCE CASINO\",\"6131 E TELEGRAPH RD\",\" \",COMMERCE,CA,90040-2501,\"LOS ANGELES\",5323.03"
+  "47,00571759,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,4313,25,\"DH SAN JOSE BEVCO LLC\",\"233 W SANTA CLARA ST\",\" \",\"SAN JOSE\",CA,95113,\"HOTEL DE ANZA\",\"150 N RIVERSIDE PLZ\",\"14TH FLR\",CHICAGO,IL,60606,\"SANTA CLARA\",5008.00",
+  "47,00478125,APP,ACTIVE,\" \",\" \",P20,006,N,12,1972,02,\"BICYCLE CASINO L-PSHIP THE\",\"888 BICYCLE CASINO DR\",\" \",\"BELL GARDENS\",CA,90201-7616,\"BICYCLE CASINO THE\",\" \",\" \",\" \",\" \",\" \",\"LOS ANGELES\",5341.01"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27760922
+   27764068
   ]
  ],
- "generated_at": "2026-12-15T23:45:54Z",
+ "generated_at": "2026-12-16T11:41:21Z",
  "police_first_records": [
   {
    "_id": 2308842,
@@ -92,24 +92,24 @@
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 323,
+   "count": 377,
    "ok": true,
-   "updated": "2026-12-15T23:45:54Z"
+   "updated": "2026-12-16T11:41:21Z"
   },
   "liquor": {
    "count": 70,
    "ok": true,
-   "updated": "2026-12-15T23:45:54Z"
+   "updated": "2026-12-16T11:41:21Z"
   },
   "permit": {
    "count": 371,
    "ok": true,
-   "updated": "2026-12-15T23:45:54Z"
+   "updated": "2026-12-16T11:41:21Z"
   },
   "police": {
-   "count": 1231,
+   "count": 1150,
    "ok": true,
-   "updated": "2026-12-15T23:45:54Z"
+   "updated": "2026-12-16T11:41:21Z"
   }
  }
 }
