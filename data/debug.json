@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Wednesday 16th of December 2026 02:50:22 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Thursday 17th of December 2026 02:50:22 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "47,00571759,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,4313,25,\"DH SAN JOSE BEVCO LLC\",\"233 W SANTA CLARA ST\",\" \",\"SAN JOSE\",CA,95113,\"HOTEL DE ANZA\",\"150 N RIVERSIDE PLZ\",\"14TH FLR\",CHICAGO,IL,60606,\"SANTA CLARA\",5008.00",
-  "47,00478125,APP,ACTIVE,\" \",\" \",P20,006,N,12,1972,02,\"BICYCLE CASINO L-PSHIP THE\",\"888 BICYCLE CASINO DR\",\" \",\"BELL GARDENS\",CA,90201-7616,\"BICYCLE CASINO THE\",\" \",\" \",\" \",\" \",\" \",\"LOS ANGELES\",5341.01"
+  "17,00674651,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1953,03,\"ROKIT DRINKS IMPORTS INC\",\"2900 COLORADO AVE\",\" \",\"SANTA MONICA\",CA,90404-3650,\"ROKIT DRINKS IMPORTS INC\",\"11878 LA GRANGE AVE\",\" \",\"LOS ANGELES\",CA,90025-5284,\"LOS ANGELES\",7018.01",
+  "14,00674651,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1953,03,\"ROKIT DRINKS IMPORTS INC\",\"2900 COLORADO AVE\",\" \",\"SANTA MONICA\",CA,90404-3650,\"ROKIT DRINKS IMPORTS INC\",\"11878 LA GRANGE AVE\",\" \",\"LOS ANGELES\",CA,90025-5284,\"LOS ANGELES\",7018.01"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27764068
+   27772170
   ]
  ],
- "generated_at": "2026-12-17T08:20:43Z",
+ "generated_at": "2026-12-17T15:20:53Z",
  "police_first_records": [
   {
-   "_id": 2309051,
-   "beat": "B004",
-   "call_type": "FAMILY FIGHT",
-   "cleared_time": "2026-12-15T23:53:44",
+   "_id": 2309247,
+   "beat": "B003",
+   "call_type": "FIRE REQUEST POLICE",
+   "cleared_time": "2026-12-17T00:12:50",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-16",
+   "incident_number": 26000122189,
+   "latitude": 0,
+   "location": "1500 BLOCK 12TH ST",
+   "longitude": 0,
+   "received_time": "2026-12-16T23:58:12",
+   "reporting_district": "0B3C"
+  },
+  {
+   "_id": 2309246,
+   "beat": "B003",
+   "call_type": "TRESPASSING",
+   "cleared_time": "2026-12-16T23:53:17",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-16",
+   "incident_number": 26000122187,
+   "latitude": 0,
+   "location": "2500 BLOCK SANTA MONICA BLVD",
+   "longitude": 0,
+   "received_time": "2026-12-16T23:37:29",
+   "reporting_district": "0B3A"
+  },
+  {
+   "_id": 2309245,
+   "beat": "B001",
+   "call_type": "RECKLESS DRIVING",
+   "cleared_time": "2026-12-17T00:01:07",
    "disposition": "CANCEL",
-   "incident_date": "2026-12-15",
-   "incident_number": 26000121847,
+   "incident_date": "2026-12-16",
+   "incident_number": 26000122186,
    "latitude": 0,
-   "location": "300 BLOCK MONTANA AVE",
+   "location": "OCEAN AVE / CALIFORNIA INCLINE",
    "longitude": 0,
-   "received_time": "2026-12-15T23:51:38",
-   "reporting_district": "0B4C"
-  },
-  {
-   "_id": 2309050,
-   "beat": "B004",
-   "call_type": "FAMILY FIGHT",
-   "cleared_time": "2026-12-16T00:09:57",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-15",
-   "incident_number": 26000121846,
-   "latitude": 0,
-   "location": "300 BLOCK MONTANA AVE",
-   "longitude": 0,
-   "received_time": "2026-12-15T23:51:27",
-   "reporting_district": "0B4C"
-  },
-  {
-   "_id": 2309049,
-   "beat": "B004",
-   "call_type": "459 AUDIBLE ALARM",
-   "cleared_time": "2026-12-16T00:21:49",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-15",
-   "incident_number": 26000121845,
-   "latitude": 0,
-   "location": "700 BLOCK CALIFORNIA AVE",
-   "longitude": 0,
-   "received_time": "2026-12-15T23:50:07",
-   "reporting_district": "0B4D"
+   "received_time": "2026-12-16T23:31:27",
+   "reporting_district": "0B1N"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-02",
-  "2026-12-15"
+  "2026-12-03",
+  "2026-12-16"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 377,
+   "count": 463,
    "ok": true,
-   "updated": "2026-12-17T08:20:43Z"
+   "updated": "2026-12-17T15:20:53Z"
   },
   "liquor": {
-   "count": 70,
+   "count": 72,
    "ok": true,
-   "updated": "2026-12-17T08:20:43Z"
+   "updated": "2026-12-17T15:20:53Z"
   },
   "permit": {
-   "count": 361,
+   "count": 365,
    "ok": true,
-   "updated": "2026-12-17T08:20:43Z"
+   "updated": "2026-12-17T15:20:53Z"
   },
   "police": {
-   "count": 1170,
+   "count": 1349,
    "ok": true,
-   "updated": "2026-12-17T08:20:43Z"
+   "updated": "2026-12-17T15:20:53Z"
   }
  }
 }
