@@ -28,65 +28,65 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Thursday 17th of December 2026 02:50:22 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Friday 18th of December 2026 02:50:24 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "17,00674651,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1953,03,\"ROKIT DRINKS IMPORTS INC\",\"2900 COLORADO AVE\",\" \",\"SANTA MONICA\",CA,90404-3650,\"ROKIT DRINKS IMPORTS INC\",\"11878 LA GRANGE AVE\",\" \",\"LOS ANGELES\",CA,90025-5284,\"LOS ANGELES\",7018.01",
-  "14,00674651,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1953,03,\"ROKIT DRINKS IMPORTS INC\",\"2900 COLORADO AVE\",\" \",\"SANTA MONICA\",CA,90404-3650,\"ROKIT DRINKS IMPORTS INC\",\"11878 LA GRANGE AVE\",\" \",\"LOS ANGELES\",CA,90025-5284,\"LOS ANGELES\",7018.01"
+  "20,00486514,APP,ACTIVE,\" \",\" \",P40,\"  \",Y,12,1918,02,\"WALGREEN CO\",\"3643 PECK RD\",\" \",\"EL MONTE\",CA,91731-3530,\"WALGREENS 07575\",\"108 WILMOT RD\",\" \",DEERFIELD,IL,60015-0901,\"LOS ANGELES\",4332.00",
+  "20,00681631,APP,PEND,\" \",\" \",P0,\"  \",Y,12,3600,07,\"KHURANA INVESTMENT INC\",\"18745 VALLEY BLVD\",\" \",BLOOMINGTON,CA,92316,\"ARCO WITH FOOD MART\",\"7201 MIRACLE MILE\",\" \",RIVERSIDE,CA,92506-7599,\"SAN BERNARDINO\",0036.06"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27772170
+   27774816
   ]
  ],
- "generated_at": "2026-12-18T09:26:39Z",
+ "generated_at": "2026-12-18T15:55:56Z",
  "police_first_records": [
   {
-   "_id": 2309247,
+   "_id": 2309440,
    "beat": "B003",
-   "call_type": "FIRE REQUEST POLICE",
-   "cleared_time": "2026-12-17T00:12:50",
-   "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-16",
-   "incident_number": 26000122189,
+   "call_type": "459 AUDIBLE ALARM",
+   "cleared_time": "2026-12-18T00:15:27",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-17",
+   "incident_number": 26000122517,
    "latitude": 0,
-   "location": "1500 BLOCK 12TH ST",
+   "location": "1500 BLOCK 20TH ST",
    "longitude": 0,
-   "received_time": "2026-12-16T23:58:12",
-   "reporting_district": "0B3C"
+   "received_time": "2026-12-17T23:56:51",
+   "reporting_district": "0B3G"
   },
   {
-   "_id": 2309246,
-   "beat": "B003",
-   "call_type": "TRESPASSING",
-   "cleared_time": "2026-12-16T23:53:17",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-16",
-   "incident_number": 26000122187,
-   "latitude": 0,
-   "location": "2500 BLOCK SANTA MONICA BLVD",
-   "longitude": 0,
-   "received_time": "2026-12-16T23:37:29",
-   "reporting_district": "0B3A"
-  },
-  {
-   "_id": 2309245,
+   "_id": 2309439,
    "beat": "B001",
-   "call_type": "RECKLESS DRIVING",
-   "cleared_time": "2026-12-17T00:01:07",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-16",
-   "incident_number": 26000122186,
+   "call_type": "CITIZEN FLAG DOWN",
+   "cleared_time": "2026-12-18T00:07:40",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-17",
+   "incident_number": 26000122515,
    "latitude": 0,
-   "location": "OCEAN AVE / CALIFORNIA INCLINE",
+   "location": "100 BLOCK COLORADO AVE",
    "longitude": 0,
-   "received_time": "2026-12-16T23:31:27",
-   "reporting_district": "0B1N"
+   "received_time": "2026-12-17T23:54:59",
+   "reporting_district": "0B1L"
+  },
+  {
+   "_id": 2309438,
+   "beat": "B004",
+   "call_type": "PARKING PROBLEM",
+   "cleared_time": "2026-12-18T00:02:32",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-17",
+   "incident_number": 26000122513,
+   "latitude": 0,
+   "location": "1700 BLOCK ALTA AVE",
+   "longitude": 0,
+   "received_time": "2026-12-17T23:29:02",
+   "reporting_district": "0B4A"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-03",
-  "2026-12-16"
+  "2026-12-04",
+  "2026-12-17"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
@@ -94,22 +94,22 @@
   "business": {
    "count": 513,
    "ok": true,
-   "updated": "2026-12-18T09:26:39Z"
+   "updated": "2026-12-18T15:55:56Z"
   },
   "liquor": {
    "count": 72,
    "ok": true,
-   "updated": "2026-12-18T09:26:39Z"
+   "updated": "2026-12-18T15:55:56Z"
   },
   "permit": {
-   "count": 343,
+   "count": 354,
    "ok": true,
-   "updated": "2026-12-18T09:26:39Z"
+   "updated": "2026-12-18T15:55:56Z"
   },
   "police": {
-   "count": 1155,
+   "count": 1327,
    "ok": true,
-   "updated": "2026-12-18T09:26:39Z"
+   "updated": "2026-12-18T15:55:56Z"
   }
  }
 }
