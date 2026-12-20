@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Saturday 19th of December 2026 02:50:22 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Sunday 20th of December 2026 02:50:24 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "68,00540178,APP,ACTIVE,\" \",\" \",P40,001,N,12,3712,09,\"REGENCY TWIN OAKS  LPSHIP\",\"1441 N TWIN OAKS VALLEY RD\",\" \",\"SAN MARCOS\",CA,92069-1163,\"TWIN OAKS GOLF COURSE\",\"1425 N TWIN OAKS VALLEY RD\",\" \",\"SAN MARCOS\",CA,92069-1163,\"SAN DIEGO\",0200.40",
-  "41,00540327,APP,ACTIVE,\" \",\" \",P0,\"  \",Y,12,2701,26,\"LA BICYCLETTE LLC\",\"DOLORES & SEVENTH SWC\",\" \",CARMEL,CA,93921,\"LA BICYCLETTE\",\"PO BOX GG\",\" \",\"CARMEL BY THE SEA\",CA,93921,MONTEREY,0118.02"
+  "18,00677991,APP,PEND,\" \",\" \",P40,\"  \",Y,12,4803,22,\"HELMSMAN IMPORTS  LLC\",\"4750 BUSINESS CENTER DR\",\" \",FAIRFIELD,CA,94534-1865,\"HELMSMAN IMPORTS\",\"5900 BALCONES DR\",\"STE 100\",AUSTIN,TX,78731,SOLANO,2522.03",
+  "20,00684688,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1907,03,\"7 ELEVEN INC\",\"13110 LAKEWOOD BLVD\",\" \",BELLFLOWER,CA,90706-2021,\"7-ELEVEN STORE 41296A\",\"PO BOX 139044\",\"ATTN: LICENSING DEPARTMENT \",DALLAS,TX,75313-9044,\"LOS ANGELES\",5533.00"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27777258
+   27776023
   ]
  ],
- "generated_at": "2026-12-20T07:57:43Z",
+ "generated_at": "2026-12-20T14:24:37Z",
  "police_first_records": [
   {
-   "_id": 2309626,
+   "_id": 2309809,
+   "beat": "B003",
+   "call_type": "415 DISTURBING PEACE",
+   "cleared_time": "2026-12-20T00:21:16",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-19",
+   "incident_number": 26000123191,
+   "latitude": 0,
+   "location": "1900 BLOCK PICO BLVD",
+   "longitude": 0,
+   "received_time": "2026-12-19T23:58:17",
+   "reporting_district": "0B3D"
+  },
+  {
+   "_id": 2309808,
    "beat": "B001",
-   "call_type": "TRESPASSING",
-   "cleared_time": "2026-12-18T23:47:22",
+   "call_type": "ENCAMPMENT",
+   "cleared_time": "2026-12-19T23:59:41",
    "disposition": "ADVISED",
-   "incident_date": "2026-12-18",
-   "incident_number": 26000122869,
+   "incident_date": "2026-12-19",
+   "incident_number": 26000123189,
    "latitude": 0,
-   "location": "1300 BLOCK 4TH ST",
+   "location": "700 BLOCK BROADWAY",
    "longitude": 0,
-   "received_time": "2026-12-18T22:57:57",
-   "reporting_district": "0B1J"
+   "received_time": "2026-12-19T23:54:52",
+   "reporting_district": "0B1I"
   },
   {
-   "_id": 2309625,
+   "_id": 2309807,
    "beat": "B001",
-   "call_type": "TRESPASSING",
-   "cleared_time": "2026-12-18T23:36:25",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-18",
-   "incident_number": 26000122867,
+   "call_type": "SUSPICIOUS PERSON",
+   "cleared_time": "2026-12-19T23:50:57",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-19",
+   "incident_number": 26000123187,
    "latitude": 0,
-   "location": "1400 BLOCK 2ND ST",
+   "location": "400 BLOCK BROADWAY",
    "longitude": 0,
-   "received_time": "2026-12-18T22:55:02",
-   "reporting_district": "0B1L"
-  },
-  {
-   "_id": 2309624,
-   "beat": "B001",
-   "call_type": "415 MUSIC",
-   "cleared_time": "2026-12-18T23:06:22",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-18",
-   "incident_number": 26000122866,
-   "latitude": 0,
-   "location": "1200 BLOCK 5TH ST",
-   "longitude": 0,
-   "received_time": "2026-12-18T22:47:33",
-   "reporting_district": "0B1J"
+   "received_time": "2026-12-19T23:37:52",
+   "reporting_district": "0B1I"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-05",
-  "2026-12-18"
+  "2026-12-06",
+  "2026-12-19"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 548,
+   "count": 576,
    "ok": true,
-   "updated": "2026-12-20T07:57:43Z"
+   "updated": "2026-12-20T14:24:37Z"
   },
   "liquor": {
    "count": 72,
    "ok": true,
-   "updated": "2026-12-20T07:57:43Z"
+   "updated": "2026-12-20T14:24:37Z"
   },
   "permit": {
-   "count": 347,
+   "count": 329,
    "ok": true,
-   "updated": "2026-12-20T07:57:43Z"
+   "updated": "2026-12-20T14:24:37Z"
   },
   "police": {
-   "count": 1139,
+   "count": 1301,
    "ok": true,
-   "updated": "2026-12-20T07:57:43Z"
+   "updated": "2026-12-20T14:24:37Z"
   }
  }
 }
