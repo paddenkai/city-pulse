@@ -28,88 +28,88 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Sunday 20th of December 2026 02:50:24 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Monday 21st of December 2026 02:50:24 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "18,00677991,APP,PEND,\" \",\" \",P40,\"  \",Y,12,4803,22,\"HELMSMAN IMPORTS  LLC\",\"4750 BUSINESS CENTER DR\",\" \",FAIRFIELD,CA,94534-1865,\"HELMSMAN IMPORTS\",\"5900 BALCONES DR\",\"STE 100\",AUSTIN,TX,78731,SOLANO,2522.03",
-  "20,00684688,APP,PEND,\" \",\" \",P40,\"  \",Y,12,1907,03,\"7 ELEVEN INC\",\"13110 LAKEWOOD BLVD\",\" \",BELLFLOWER,CA,90706-2021,\"7-ELEVEN STORE 41296A\",\"PO BOX 139044\",\"ATTN: LICENSING DEPARTMENT \",DALLAS,TX,75313-9044,\"LOS ANGELES\",5533.00"
+  "41,00518730,LIC,ACTIVE,19-MAR-2012,28-FEB-2027,P0,\"  \",Y,12,2300,27,\"BOWEN  ROBERT KENNETH\",\"39331 S HWY 1\",\" \",GUALALA,CA,95445-9571,\"UPPER CRUST PIZZERIA\",\"PO BOX 1591\",\" \",GUALALA,CA,95445-1591,MENDOCINO,0110.01",
+  "54,00528144,LIC,ACTIVE,14-MAR-2013,28-FEB-2027,P40,\"  \",Y,12,3013,11,\"HORNBLOWER YACHTS  LLC\",\"3101 W COAST HWY SLIP 9\",\" \",\"NEWPORT BEACH\",CA,92663-4001,\"JUST DREAMIN\",\"4901 VINELAND RD  SUITE 200\",\"MILLENIA PARK ONE\",ORLANDO,FL,32811-7383,ORANGE,0634.00"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27776023
+   27776230
   ]
  ],
- "generated_at": "2026-12-21T07:50:20Z",
+ "generated_at": "2026-12-21T17:50:54Z",
  "police_first_records": [
   {
-   "_id": 2309809,
+   "_id": 2309972,
    "beat": "B003",
-   "call_type": "415 DISTURBING PEACE",
-   "cleared_time": "2026-12-20T00:21:16",
-   "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-19",
-   "incident_number": 26000123191,
+   "call_type": "FAMILY FIGHT",
+   "cleared_time": "2026-12-20T23:59:30",
+   "disposition": "CANCEL",
+   "incident_date": "2026-12-20",
+   "incident_number": 26000123502,
    "latitude": 0,
-   "location": "1900 BLOCK PICO BLVD",
+   "location": "1500 BLOCK BERKELEY ST",
    "longitude": 0,
-   "received_time": "2026-12-19T23:58:17",
-   "reporting_district": "0B3D"
+   "received_time": "2026-12-20T23:56:13",
+   "reporting_district": "0B3G"
   },
   {
-   "_id": 2309808,
-   "beat": "B001",
-   "call_type": "ENCAMPMENT",
-   "cleared_time": "2026-12-19T23:59:41",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-19",
-   "incident_number": 26000123189,
+   "_id": 2309971,
+   "beat": "B004",
+   "call_type": "SUSPICIOUS CIRCS.",
+   "cleared_time": "2026-12-20T23:24:16",
+   "disposition": "CANCEL",
+   "incident_date": "2026-12-20",
+   "incident_number": 26000123498,
    "latitude": 0,
-   "location": "700 BLOCK BROADWAY",
+   "location": "400 BLOCK WASHINGTON AVE",
    "longitude": 0,
-   "received_time": "2026-12-19T23:54:52",
-   "reporting_district": "0B1I"
+   "received_time": "2026-12-20T23:15:45",
+   "reporting_district": "0B4D"
   },
   {
-   "_id": 2309807,
-   "beat": "B001",
-   "call_type": "SUSPICIOUS PERSON",
-   "cleared_time": "2026-12-19T23:50:57",
+   "_id": 2309970,
+   "beat": "B004",
+   "call_type": "TRAFFIC HAZARD",
+   "cleared_time": "2026-12-20T23:33:01",
    "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-19",
-   "incident_number": 26000123187,
+   "incident_date": "2026-12-20",
+   "incident_number": 26000123493,
    "latitude": 0,
-   "location": "400 BLOCK BROADWAY",
+   "location": "4TH ST / CALIFORNIA AVE",
    "longitude": 0,
-   "received_time": "2026-12-19T23:37:52",
-   "reporting_district": "0B1I"
+   "received_time": "2026-12-20T23:10:20",
+   "reporting_district": "0B4D"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-06",
-  "2026-12-19"
+  "2026-12-07",
+  "2026-12-20"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 576,
+   "count": 604,
    "ok": true,
-   "updated": "2026-12-21T07:50:20Z"
+   "updated": "2026-12-21T17:50:54Z"
   },
   "liquor": {
    "count": 72,
    "ok": true,
-   "updated": "2026-12-21T07:50:20Z"
+   "updated": "2026-12-21T17:50:54Z"
   },
   "permit": {
-   "count": 329,
+   "count": 322,
    "ok": true,
-   "updated": "2026-12-21T07:50:20Z"
+   "updated": "2026-12-21T17:50:54Z"
   },
   "police": {
-   "count": 1147,
+   "count": 1250,
    "ok": true,
-   "updated": "2026-12-21T07:50:20Z"
+   "updated": "2026-12-21T17:50:54Z"
   }
  }
 }
