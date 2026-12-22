@@ -28,88 +28,90 @@
   "Prem Census Tract #"
  ],
  "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Monday 21st of December 2026 02:50:24 AM\"",
+  "\u00ef\u00bb\u00bf\"Updated Tuesday 22nd of December 2026 02:50:23 AM\"",
   "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "41,00518730,LIC,ACTIVE,19-MAR-2012,28-FEB-2027,P0,\"  \",Y,12,2300,27,\"BOWEN  ROBERT KENNETH\",\"39331 S HWY 1\",\" \",GUALALA,CA,95445-9571,\"UPPER CRUST PIZZERIA\",\"PO BOX 1591\",\" \",GUALALA,CA,95445-1591,MENDOCINO,0110.01",
-  "54,00528144,LIC,ACTIVE,14-MAR-2013,28-FEB-2027,P40,\"  \",Y,12,3013,11,\"HORNBLOWER YACHTS  LLC\",\"3101 W COAST HWY SLIP 9\",\" \",\"NEWPORT BEACH\",CA,92663-4001,\"JUST DREAMIN\",\"4901 VINELAND RD  SUITE 200\",\"MILLENIA PARK ONE\",ORLANDO,FL,32811-7383,ORANGE,0634.00"
+  "20,00667253,APP,ACTIVE,\" \",\" \",P0,\"  \",Y,12,2800,27,\"STTUPA OPS LLC\",\"6380 SILVERADO TR\",\" \",NAPA,CA,94558-9747,\"STTUPA ESTATE\",\" \",\" \",\" \",\" \",\" \",NAPA,2014.01",
+  "02,00678396,APP,PEND,\" \",\" \",P0-GL1M,\"  \",Y,12,2800,27,\"B2B NAPA LLC\",\"110-122 CAMINO ORUGA\",\" \",NAPA,CA,94558-6214,\"BIN TO BOTTLE\",\"110 CAMINO ORUGA\",\" \",NAPA,CA,94558-6214,NAPA,2010.05"
  ],
  "abc_zip_files": [
   [
    "ABC-DailyDataExport.csv",
-   27776230
+   27775628
   ]
  ],
- "generated_at": "2026-12-22T06:59:48Z",
+ "generated_at": "2026-12-22T14:55:52Z",
  "police_first_records": [
   {
-   "_id": 2309972,
+   "_id": 2310156,
    "beat": "B003",
-   "call_type": "FAMILY FIGHT",
-   "cleared_time": "2026-12-20T23:59:30",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-20",
-   "incident_number": 26000123502,
+   "call_type": "PETTY THEFT J/O",
+   "cleared_time": "2026-12-22T00:12:36",
+   "disposition": "GOA/UTL",
+   "incident_date": "2026-12-21",
+   "incident_number": 26000123816,
    "latitude": 0,
-   "location": "1500 BLOCK BERKELEY ST",
+   "location": "2500 BLOCK SANTA MONICA BLVD",
    "longitude": 0,
-   "received_time": "2026-12-20T23:56:13",
-   "reporting_district": "0B3G"
+   "received_time": "2026-12-21T23:58:10",
+   "reporting_district": "0B3A"
   },
   {
-   "_id": 2309971,
-   "beat": "B004",
-   "call_type": "SUSPICIOUS CIRCS.",
-   "cleared_time": "2026-12-20T23:24:16",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-20",
-   "incident_number": 26000123498,
+   "_id": 2310155,
+   "beat": "B001",
+   "call_type": "415 CONSTRUCTION",
+   "cleared_time": "2026-12-22T00:08:38",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-21",
+   "incident_number": 26000123815,
    "latitude": 0,
-   "location": "400 BLOCK WASHINGTON AVE",
+   "location": "1300 BLOCK 2ND ST",
    "longitude": 0,
-   "received_time": "2026-12-20T23:15:45",
-   "reporting_district": "0B4D"
+   "received_time": "2026-12-21T23:45:08",
+   "reporting_district": "0B1L"
   },
   {
-   "_id": 2309970,
-   "beat": "B004",
-   "call_type": "TRAFFIC HAZARD",
-   "cleared_time": "2026-12-20T23:33:01",
-   "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-20",
-   "incident_number": 26000123493,
+   "_id": 2310154,
+   "beat": "B001",
+   "call_type": "DRUNK DRIVER",
+   "cleared_time": "2026-12-21T23:41:59",
+   "disposition": "CANCEL",
+   "incident_date": "2026-12-21",
+   "incident_number": 26000123814,
    "latitude": 0,
-   "location": "4TH ST / CALIFORNIA AVE",
+   "location": "SANTA MONICA FWY / 4TH ST",
    "longitude": 0,
-   "received_time": "2026-12-20T23:10:20",
-   "reporting_district": "0B4D"
+   "received_time": "2026-12-21T23:40:27",
+   "reporting_district": "0B1G"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-07",
-  "2026-12-20"
+  "2026-12-08",
+  "2026-12-21"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500,
  "sources": {
   "business": {
    "count": 604,
-   "ok": true,
+   "error": "HTTP Error 502: Bad Gateway",
+   "ok": false,
    "updated": "2026-12-22T06:59:48Z"
   },
   "liquor": {
-   "count": 72,
+   "count": 71,
    "ok": true,
-   "updated": "2026-12-22T06:59:48Z"
+   "updated": "2026-12-22T14:55:52Z"
   },
   "permit": {
    "count": 322,
-   "ok": true,
+   "error": "HTTP Error 502: Bad Gateway",
+   "ok": false,
    "updated": "2026-12-22T06:59:48Z"
   },
   "police": {
-   "count": 1133,
+   "count": 1288,
    "ok": true,
-   "updated": "2026-12-22T06:59:48Z"
+   "updated": "2026-12-22T14:55:52Z"
   }
  }
 }
