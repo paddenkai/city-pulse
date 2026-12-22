@@ -39,7 +39,7 @@
    27775628
   ]
  ],
- "generated_at": "2026-12-22T14:55:52Z",
+ "generated_at": "2026-12-22T20:48:17Z",
  "police_first_records": [
   {
    "_id": 2310156,
@@ -92,26 +92,24 @@
  "police_with_received_time": 2500,
  "sources": {
   "business": {
-   "count": 604,
-   "error": "HTTP Error 502: Bad Gateway",
-   "ok": false,
-   "updated": "2026-12-22T06:59:48Z"
+   "count": 681,
+   "ok": true,
+   "updated": "2026-12-22T20:48:17Z"
   },
   "liquor": {
    "count": 71,
    "ok": true,
-   "updated": "2026-12-22T14:55:52Z"
+   "updated": "2026-12-22T20:48:17Z"
   },
   "permit": {
-   "count": 322,
-   "error": "HTTP Error 502: Bad Gateway",
-   "ok": false,
-   "updated": "2026-12-22T06:59:48Z"
+   "count": 329,
+   "ok": true,
+   "updated": "2026-12-22T20:48:17Z"
   },
   "police": {
-   "count": 1288,
+   "count": 1216,
    "ok": true,
-   "updated": "2026-12-22T14:55:52Z"
+   "updated": "2026-12-22T20:48:17Z"
   }
  }
 }
