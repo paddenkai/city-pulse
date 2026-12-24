@@ -1,83 +1,300 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>City Pulse</title>
-  <meta name="description" content="What's happening around Santa Monica, from public city records.">
-  <meta name="theme-color" content="#0d1014">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon.svg">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-  <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>City Pulse</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="Live command center for the Santa Monica and Malibu coast: cameras, police calls, CHP, aircraft, ocean and quakes.">
+<meta name="theme-color" content="#0c181b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#0a1418;--land:#15262a;--panel:#0f1d21;--line:#2a4045;--ink:#e9f2ee;--dim:#9db3b1;--cam:#7fe0ee;--call:#ff5c9a;--air:#f3f0c4;--chp:#ff9a56}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--ink);font:16px/1.45 Overpass,system-ui,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,46%) minmax(0,1fr)/minmax(0,1fr)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:2px solid var(--cam);outline-offset:-2px}
+h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
+.dim{color:var(--dim)}small{font-size:14px}
+@media(min-width:900px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 420px}header{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header class="top">
-      <div class="brand">
-        <span class="pulse-dot" aria-hidden="true"></span>
-        <div>
-          <h1>City Pulse</h1>
-          <p class="meta" id="meta">Santa Monica · loading…</p>
-        </div>
-      </div>
-      <button class="icon-btn" id="refreshBtn" title="Refresh" aria-label="Refresh">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      </button>
-    </header>
 
-    <div class="map-wrap">
-      <div id="map"></div>
-      <button class="locate" id="locateBtn" title="Center on me">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
-        <span>Near me</span>
-      </button>
-    </div>
+<style>
+header{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:21px;font-weight:800;line-height:1.1}
+#mode{font-size:14px;color:var(--dim)}#mode b{color:var(--ink);font-weight:600}
+#clock{margin-left:auto;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+<header><h1>City Pulse</h1><span id="clock"></span><span id="mode">Connecting…</span></header>
 
-    <aside class="panel">
-      <div class="controls">
-        <div class="chips" id="chips" role="group" aria-label="Categories"></div>
-        <div class="row">
-          <label class="sel">
-            <span>Calls &amp; permits</span>
-            <select id="windowSel">
-              <option value="6">Last 6 hours</option>
-              <option value="24">Last 24 hours</option>
-              <option value="72">Last 3 days</option>
-              <option value="336" selected>Last 2 weeks</option>
-              <option value="1440">Last 60 days</option>
-            </select>
-          </label>
-          <label class="sel">
-            <span>Where</span>
-            <select id="radiusSel">
-              <option value="0" selected>All of Santa Monica</option>
-              <option value="0.25">Within ¼ mile</option>
-              <option value="0.5">Within ½ mile</option>
-              <option value="1">Within 1 mile</option>
-            </select>
-          </label>
-        </div>
-        <input class="search" id="search" type="search" placeholder="Filter: burglary, taco, Montana…" autocomplete="off">
-      </div>
+<style>
+#mapbox{position:relative;overflow:hidden;background:var(--sea)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.bar{position:absolute;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+#layers{top:10px}#jump{bottom:10px}
+.bar button{flex:none;padding:0 13px;border-radius:8px;background:#0f1d21e6;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--dim)}
+.bar button[aria-pressed=true]{color:var(--ink);border-color:var(--c,var(--dim))}
+.bar i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;border:2px solid var(--c)}
+.bar [aria-pressed=true] i{background:var(--c)}
+#pop{position:absolute;left:10px;right:10px;bottom:64px;max-width:360px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 48px 12px 14px;font-size:15px}
+#pop b{display:block;font-size:17px;line-height:1.2}#pop button{position:absolute;right:2px;top:2px;width:44px;font-size:20px}
+</style>
+<section id="mapbox" aria-label="Map">
+  <canvas id="map"></canvas>
+  <div class="bar" id="layers"></div>
+  <div class="bar" id="jump"></div>
+  <div id="pop" hidden></div>
+</section>
 
-      <div class="summary" id="summary"></div>
-      <div class="warn" id="warn" hidden></div>
-      <ol class="feed" id="feed"></ol>
-      <p class="foot">
-        Public records from the City of Santa Monica Open Data portal and the California ABC.
-        Police calls show block-level locations and may lag. Not for emergencies — call 911.
-      </p>
-    </aside>
-  </div>
+<style>
+#panel{display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
+@media(min-width:900px){#panel{border-top:0;border-left:1px solid var(--line)}}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);flex:none}
+#tabs button{font-size:15px;font-weight:600;color:var(--dim);border-bottom:3px solid transparent}
+#tabs [aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+#view{overflow-y:auto;flex:1;padding:16px 16px 32px}
+h2{font-size:20px;font-weight:800;line-height:1.2;margin-bottom:4px}
+h2:not(:first-child){margin-top:26px}
+.wall{display:grid;gap:10px;margin:12px 0}
+.cam{position:relative;display:block;width:100%;padding:0;border-radius:8px;overflow:hidden;background:#000;text-align:left}
+.cam img,.cam video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.cam span{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#1b3035;font-weight:600}
+.road{display:grid;gap:2px;margin-top:10px}
+.road button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
+.road em{margin-left:auto;font-style:normal;font-size:14px;color:var(--dim)}
+.sq{flex:none;width:12px;height:12px;border:2px solid #5b7478;border-radius:3px}.sq.up{background:var(--cam);border-color:var(--cam)}
+.pick{display:flex;gap:6px;margin:12px 0}
+.pick button{flex:1;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;color:var(--dim)}.pick [aria-pressed=true]{background:#24393e;color:var(--ink)}
+#q{width:100%;height:44px;padding:0 12px;font:inherit;color:var(--ink);background:var(--sea);border:1px solid var(--line);border-radius:8px}
+.feed button{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;padding:10px 0;text-align:left;border-bottom:1px solid var(--line)}
+.feed b{font-weight:600}.feed small{color:var(--dim)}
+.sea{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 14px;margin:12px 0}
+.sea b{display:block;font-size:32px;font-weight:800;line-height:1.05}.sea b small{font-size:17px;font-weight:600}
+.hrs{display:flex;align-items:flex-end;gap:2px;height:130px;margin-top:12px}
+.hrs i{flex:1;background:#8c3a5b;border-radius:2px 2px 0 0;min-height:2px}.hrs i.hi{background:var(--call)}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:4px}
+.hb{display:grid;grid-template-columns:minmax(0,150px) 1fr 34px;align-items:center;gap:10px;font-size:15px;margin-top:9px}
+.hb i{height:16px;background:var(--call);border-radius:2px;display:block}.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section id="panel">
+  <div id="tabs" role="tablist"></div>
+  <div id="view"></div>
+</section>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-  <script src="app.js"></script>
+<script>
+{
+/* The key is Supabase's public browser key, meant to be seen. Relay source: supabase/functions/city-pulse-relay */
+const RELAY='https://xthugqvchaibpynitfnb.supabase.co/functions/v1/city-pulse-relay?feed=',KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0aHVncXZjaGFpYnB5bml0Zm5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjgyNTEsImV4cCI6MjExMTg0NDI1MX0.UpfhbJs_yDX2_W18_BszZtN9xce0zD3e34XyvXmYv-A';
+const $=i=>document.getElementById(i),TZ='America/Los_Angeles';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mem={get(k,d){try{return JSON.parse(localStorage.getItem('cp2:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cp2:'+k,JSON.stringify(v))}catch{}}};
+const LAY={cams:['Cameras','#7fe0ee'],calls:['Police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['CHP','#ff9a56']};
+const on=mem.get('on',{cams:true,calls:true,heat:false,air:true,chp:true});
+let tab=mem.get('tab','cams'),days=mem.get('days',3),q='',D=null,G=null,sel=null,openCam=null,shown=40;
+
+/* ---------- names ---------- */
+const CODE={211:'Robbery',240:'Assault',242:'Battery',245:'Assault with weapon',415:'Disturbance',459:'Burglary',484:'Theft',487:'Grand theft',488:'Petty theft',594:'Vandalism',602:'Trespassing',647:'Disorderly conduct',5150:'Mental health hold',10851:'Stolen vehicle',20001:'Hit and run, injury',20002:'Hit and run',23152:'DUI'};
+const FIX={'415 DISTURBING PEACE':'Disturbing the peace','415 AT A BUSINESS':'Disturbance at a business','415 MUSIC':'Loud music','415 CONSTRUCTION':'Construction noise','459 AUDIBLE ALARM':'Burglar alarm','211 SILENT ALARM':'Silent robbery alarm','911 OPEN LINE':'Open 911 line','PREF PKG VIOLATION':'Permit parking violation','MUNI CODE VIOLATION':'City code violation'};
+const low=s=>{s=s.toLowerCase();return s.charAt(0).toUpperCase()+s.slice(1)};
+function name(raw){
+  const s=String(raw||'').trim();if(FIX[s])return FIX[s];
+  const m=s.match(/^(\d{3,5})\s+(.*)$/);
+  if(m&&CODE[m[1]])return m[2]?CODE[m[1]]+', '+m[2].toLowerCase():CODE[m[1]];
+  return s?low(s):'Police call';
+}
+const fmt=(t,o)=>new Date(t).toLocaleString('en-US',{timeZone:TZ,...o});
+const when=t=>fmt(t,{weekday:'short',hour:'numeric',minute:'2-digit'});
+const compass=d=>['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8];
+
+/* ---------- map ---------- */
+const cv=$('map'),cx=cv.getContext('2d'),K=.829;
+let W0,N0,P={},cam={x:0,y:0,z:1},w=0,h=0;
+const px=lo=>(lo-W0)*1e5*K,py=la=>(N0-la)*1e5;
+const at=(la,lo)=>[(px(lo)-cam.x)*cam.z+w/2,(py(la)-cam.y)*cam.z+h/2];
+function path(ls){const p=new Path2D();for(const l of ls){p.moveTo(l[0]*K,l[1]);for(let i=2;i<l.length;i+=2)p.lineTo(l[i]*K,l[i+1])}return p}
+function buildMap(){
+  [W0,N0]=G.o;
+  for(const k of['r1','r2','r3','coast'])P[k]=path(G[k]);
+  P.hi=path([].concat(...['100','300','500','700'].map(k=>G.c[k]||[])));
+  P.lo=path([].concat(...['200','400','600','800'].map(k=>G.c[k]||[])));
+  P.deep=path([].concat(...['-20','-40','-60'].map(k=>G.c[k]||[])));
+  P.sea=path(G.sea);
+}
+function fit(a,b,c,d){ /* west south east north */
+  const x0=px(a),x1=px(c),y0=py(d),y1=py(b);
+  cam={x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(w/(x1-x0),(h-110)/(y1-y0))};draw();
+}
+const JUMP={'Whole coast':[-118.83,33.99,-118.45,34.06],'Santa Monica':[-118.52,33.993,-118.45,34.05],'Malibu':[-118.72,34.02,-118.62,34.05],'Topanga to Pier':[-118.62,34.0,-118.48,34.05]};
+const PLACE=[['Santa Monica',34.0265,-118.4865,1],['Malibu',34.046,-118.69,1],['Pacific Palisades',34.052,-118.526],['Topanga',34.093,-118.602],['Venice',33.985,-118.462],['Point Dume',34.009,-118.806],['Zuma Beach',34.026,-118.835],['Santa Monica Bay',33.972,-118.6,2]];
+const ZW=()=>w/(cam.z*K*1e5); /* degrees of longitude on screen */
+let raf=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
+const calls=()=>{if(!D)return[];const end=D.newest,cut=end-days*864e5;return D.calls.filter(c=>c.ms>=cut&&(!q||(c.nm+' '+c.a).toLowerCase().includes(q)))};
+function paint(){
+  raf=0;if(!P.sea)return;const r=Math.min(2,devicePixelRatio||1);
+  cx.setTransform(r,0,0,r,0,0);cx.fillStyle='#15262a';cx.fillRect(0,0,w,h);
+  const z=cam.z;cx.setTransform(r*z,0,0,r*z,r*(w/2-cam.x*z),r*(h/2-cam.y*z));
+  const st=(p,c,l)=>{cx.strokeStyle=c;cx.lineWidth=l/z;cx.stroke(p)};
+  cx.lineJoin='round';
+  st(P.hi,'#5d4b36',.9);st(P.lo,'#46402f',.7);
+  if(ZW()<.2)st(P.r3,'#2b4247',.9);
+  st(P.r2,'#3d585d',1.2);st(P.r1,'#6d8b8f',2.4);
+  cx.fillStyle='#0a1418';cx.fill(P.sea);cx.fillRect(-9e4,24500,(-118.39-W0)*1e5*K+9e4,9e4);st(P.deep,'#16303a',1);st(P.coast,'#8fb4b6',1.3);
+  cx.setTransform(r,0,0,r,0,0);
+  if(D){
+    const cs=on.calls||on.heat?calls():[];
+    if(on.heat){cx.globalCompositeOperation='lighter';const R=Math.max(12,Math.min(60,z*260));
+      for(const c of cs){if(c.la==null)continue;const[x,y]=at(c.la,c.lo);if(x<-R||y<-R||x>w+R||y>h+R)continue;
+        const g=cx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,70,130,.13)');g.addColorStop(1,'rgba(255,70,130,0)');cx.fillStyle=g;cx.fillRect(x-R,y-R,2*R,2*R)}
+      cx.globalCompositeOperation='source-over'}
+    if(on.calls){cx.fillStyle='#ff5c9a';for(const c of cs){if(c.la==null)continue;const[x,y]=at(c.la,c.lo);cx.globalAlpha=on.heat?.45:.7;cx.beginPath();cx.arc(x,y,ZW()<.12?4.5:2.6,0,7);cx.fill()}cx.globalAlpha=1}
+    if(on.chp)for(const c of D.chp){const[x,y]=at(c.la,c.lo);cx.fillStyle='#ff9a56';cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+9,y+7);cx.lineTo(x-9,y+7);cx.fill()}
+    if(on.cams){const s=ZW()<.15?13:8;
+      for(const c of [...D.cams].sort((a,b)=>(a.s=='up')-(b.s=='up'))){const[x,y]=at(c.la,c.lo),u=c.s=='up',k=u?s+4:s;
+        cx.beginPath();cx.roundRect(x-k/2,y-k/2,k,k,3);cx.fillStyle=u?'#7fe0ee':'#0f1d21';cx.fill();cx.lineWidth=1.6;cx.strokeStyle=u?'#0c181b':'#789598';cx.stroke()}}
+    if(on.air)for(const a of D.air){const[x,y]=at(a.la,a.lo);
+      cx.save();cx.translate(x,y);cx.rotate((a.tr||0)*Math.PI/180);cx.strokeStyle='#f3f0c455';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,10);cx.lineTo(0,34);cx.stroke();
+      cx.fillStyle='#f3f0c4';cx.beginPath();cx.moveTo(0,-11);cx.lineTo(8,9);cx.lineTo(0,5);cx.lineTo(-8,9);cx.fill();cx.restore();
+      cx.fillStyle='#f3f0c4';cx.font='600 13px Overpass,sans-serif';cx.textAlign=x>w-90?'right':'left';cx.fillText(a.f||a.t||'Aircraft',x+(x>w-90?-13:13),y+4)}
+  }
+  cx.textAlign='center';
+  for(const[n,la,lo,k]of PLACE){if(!k&&ZW()>.3)continue;const[x,y]=at(la,lo);if(x<40||x>w-40)continue;cx.font=(k==1?'800 17px':'600 13px')+' Overpass,sans-serif';cx.lineWidth=4;cx.strokeStyle=k==2?'#0a1418':'#15262acc';cx.fillStyle=k==1?'#e9f2ee':k==2?'#54808c':'#9db3b1';cx.strokeText(n,x,y);cx.fillText(n,x,y)}
+  if(sel){const[x,y]=at(sel.la,sel.lo);cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,16,0,7);cx.stroke()}
+}
+const pts=new Map();let moved=0,pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size==1)moved=0;pd=0});
+function zoom(f,x,y){const z=Math.max(w/6e4,Math.min(.5,cam.z*f)),X=(x-w/2)/cam.z+cam.x,Y=(y-h/2)/cam.z+cam.y;cam={x:X-(x-w/2)/z,y:Y-(y-h/2)/z,z};draw()}
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.offsetX-p[0],dy=e.offsetY-p[1];
+  moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.offsetX,e.offsetY]);cam.x-=dx/cam.z/pts.size;cam.y-=dy/cam.z/pts.size;
+  if(pts.size==2){moved=99;const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d}
+  cam.x=Math.max(0,Math.min(53000,cam.x));cam.y=Math.max(0,Math.min(24000,cam.y));draw()});
+const up=e=>{if(!pts.delete(e.pointerId))return;pd=0;if(moved<8&&e.type=='pointerup')hit(e.offsetX,e.offsetY)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+function hit(x,y){if(!D)return;let b=null,bd=24;const t=(k,o,adv)=>{if(o.la==null)return;const[a,c]=at(o.la,o.lo),d=Math.hypot(a-x,c-y)-adv;if(d<bd){bd=d;b=[k,o]}};
+  if(on.air)D.air.forEach(o=>t('air',o,6));if(on.chp)D.chp.forEach(o=>t('chp',o,5));
+  if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.calls)calls().forEach(o=>t('call',o,0));
+  b?pick(b[0],b[1]):close()}
+const CS={up:'Sending a picture',down:'No picture right now',off:'Down for construction'};
+function pick(k,o,go){sel=o;
+  if(go&&o.la!=null){cam.x=px(o.lo);cam.y=py(o.la);cam.z=Math.max(cam.z,w/(.05*K*1e5))}
+  const T={cam:()=>[o.n,`${o.r=='SR-1'?'PCH':'I-10'} camera ${o.id}. ${CS[o.s]}.`],call:()=>[o.nm,`${o.a}. ${when(o.t)}.${o.o?' '+low(o.o)+'.':''}`],
+    air:()=>[o.f||'Aircraft',`${o.t||'Unknown type'} at ${Number(o.alt).toLocaleString()} ft, ${Math.round(o.gs*1.151)} mph, heading ${compass(o.tr)}.`],chp:()=>[o.k,`${o.a}. ${o.tm||''}`]}[k]();
+  $('pop').innerHTML=`<b>${esc(T[0])}</b><span class="dim">${esc(T[1])}</span><button aria-label="Close" id="px">×</button>`;$('pop').hidden=false;$('px').onclick=close;
+  if(k=='cam'&&o.s=='up'){openCam=o.id;if(tab=='cams')render();else setTab('cams')}
+  draw()}
+function close(){sel=null;$('pop').hidden=true;draw()}
+
+/* ---------- panel ---------- */
+const TABS={cams:'Cameras',calls:'Calls',sky:'Sky, sea',stats:'Patterns'};
+function setTab(t){tab=t;mem.set('tab',t);render();$('view').scrollTop=0}
+const range=()=>`<div class="pick">${[1,3,7].map(d=>`<button data-days="${d}" aria-pressed="${d==days}">${d==1?'Last day':d+' days'}</button>`).join('')}</div>`;
+const lag=()=>`The city posts calls late. Newest one: ${fmt(D.newest,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.${Date.now()-Date.parse(D.at)>864e5?' The updater has not run since '+when(D.at)+'.':''}`;
+const camSrc=c=>c.i+'?t='+Math.floor(Date.now()/6e4);
+const V={
+ cams(){const c=D.cams,u=c.filter(x=>x.s=='up'),sort=a=>a.sort((x,y)=>x.lo-y.lo);
+  const row=x=>`<button data-cam="${x.id}"><span class="sq ${x.s=='up'?'up':''}"></span>${esc(x.n)}<em>${x.s=='down'&&D.camsOk==null?'Checking':{up:'Live',down:'No picture',off:'Construction'}[x.s]}</em></button>`;
+  const o=u.find(x=>x.id==openCam);if(o)u.unshift(...u.splice(u.indexOf(o),1));
+  return `<h2>${D.camsOk==null?'Checking '+c.length+' cameras':u.length+' of '+c.length+' cameras are up'}</h2><p class="dim">Caltrans highway cameras, west to east. Dark ones light up here when Caltrans turns them back on.</p>
+  <div class="wall">${u.map(x=>`<button class="cam" data-play="${x.id}"><img src="${esc(camSrc(x))}" alt="Camera view at ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">Tap for video</small></span></button>`).join('')}</div>
+  <h2>PCH</h2><div class="road">${sort(c.filter(x=>x.r=='SR-1')).map(row).join('')}</div><h2>I-10</h2><div class="road">${sort(c.filter(x=>x.r!='SR-1')).map(row).join('')}</div>`},
+ calls(){const c=calls(),n=c.filter(x=>x.la==null).length;
+  return `<h2>${c.length} Santa Monica police calls</h2><p class="dim">${lag()}</p>${range()}<input id="q" type="search" aria-label="Search calls" placeholder="Search a street or call type" value="${esc(q)}">
+  <div class="feed">${c.slice(0,shown).map(x=>`<button data-call="${esc(x.id)}"><b>${esc(x.nm)}</b><small>${when(x.t)}</small><small>${esc(x.a)}${x.la==null?' (not on map)':''}</small></button>`).join('')||'<p style="padding:20px 0">No calls match that.</p>'}</div>${c.length>shown?'<button id="more" style="width:100%">Show more</button>':''}`},
+ sky(){const s=D,x=s.wx||{},sea=s.sea,nx=(s.tide||[]).map(t=>({...t,ms:Date.parse(t.t.replace(' ','T')+'Z')})).find(t=>t.ms>Date.now());
+  const big=(v,u,l)=>`<div><b>${v}${u?` <small>${u}</small>`:''}</b><span class="dim">${l}</span></div>`,c=[];
+  if(sea)c.push(big((sea.wave_height*3.281).toFixed(1),'ft',`Waves, ${Math.round(sea.wave_period)} sec from ${compass(sea.wave_direction)}`));
+  if(s.wt)c.push(big(Math.round(s.wt.v)+'°','','Water at the SM Pier'));
+  if(x.c!=null)c.push(big(Math.round(x.c*1.8+32)+'°','','Air, SM Airport'));
+  if(x.w!=null)c.push(big(Math.round(x.w*.6214),'mph','Wind'+(x.d==null||!x.w?'':' from '+compass(x.d))));
+  if(nx)c.push(big((+nx.v).toFixed(1),'ft',`Next ${nx.type=='H'?'high':'low'} tide, ${fmt(nx.ms,{hour:'numeric',minute:'2-digit'})}`));
+  const n=(k,one,many)=>k==1?'1 '+one:k+' '+many,row=(t,r,b,at='disabled style="cursor:default"')=>`<button ${at}><b>${esc(t)}</b><small>${esc(r)}</small><small>${esc(b)}</small></button>`;
+  return `<h2>${!s.alerts?'Weather alerts not loaded':s.alerts.length?esc([...new Set(s.alerts)].join(', ')):'No weather alerts for Malibu'}</h2><div class="sea">${c.join('')||'<p>Ocean and weather not loaded yet.</p>'}</div>
+  <h2>${s.chpOk==null?'Checking CHP':!s.chpOk?'CHP feed is not answering':s.chp.length?n(s.chp.length,'CHP incident','CHP incidents'):'No CHP incidents nearby'}</h2><div class="feed">${s.chp.map((e,i)=>row(e.k,e.tm.replace(/^\w+ +\d+ \d{4} +/,'').replace(/(\d)([AP]M)/,'$1 $2'),e.a,`data-chp="${i}"`)).join('')}</div>
+  <h2>${s.airOk==null?'Checking aircraft':!s.airOk?'Aircraft feed is not answering':s.air.length?n(s.air.length,'aircraft','aircraft')+' over the coast':'Nothing overhead right now'}</h2><div class="feed">${s.air.map((a,i)=>row(a.f||'Aircraft',a.alt.toLocaleString()+' ft',(a.t?a.t+', ':'')+'heading '+compass(a.tr),`data-air="${i}"`)).join('')}</div>
+  <h2>${!s.quakes?'Quakes not loaded':s.quakes.length?n(s.quakes.length,'quake','quakes')+' in the last day':'No quakes in the last day'}</h2><div class="feed">${(s.quakes||[]).map(e=>row('Magnitude '+e.m.toFixed(1),when(e.t),e.p)).join('')}</div>
+  <p class="dim" style="margin-top:22px;font-size:14px">Aircraft from <a style="color:inherit" href="https://adsb.fi">adsb.fi</a>. Ocean from <a style="color:inherit" href="https://open-meteo.com">Open-Meteo</a> and NOAA, weather from the NWS, quakes from the USGS. Not for emergencies; call 911.</p>`},
+ stats(){const c=calls(),H=Array(24).fill(0),T={};
+  for(const x of c){H[x.hr]++;T[x.nm]=(T[x.nm]||0)+1}
+  const mx=Math.max(1,...H),hh=n=>(n%12||12)+(n<12?' AM':' PM'),top=Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  if(!c.length)return range()+'<p>No calls match your search.</p>';
+  return `<h2>Calls peak around ${H.map((n,i)=>n==mx?hh(i):0).filter(Boolean).slice(0,2).join(' and ')}</h2><p class="dim">Santa Monica police calls by hour of day</p>${range()}
+  <div class="hrs">${H.map((n,i)=>`<i class="${n==mx?'hi':''}" style="height:${n/mx*100}%" title="${hh(i)}: ${n} calls"></i>`).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+  <h2>${esc(top[0][0])} tops the list</h2>${top.map(([k,n])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${n/top[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="dim" style="margin-top:18px">${lag()}</p>`}
+};
+function render(){
+  $('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k==tab}">${n}</button>`).join('');
+  $('layers').innerHTML=Object.entries(LAY).map(([k,[n,c]])=>`<button data-lay="${k}" style="--c:${c}" aria-pressed="${!!on[k]}"><i></i>${n}</button>`).join('');
+  if(D)$('view').innerHTML=V[tab]();draw()}
+$('jump').innerHTML=Object.keys(JUMP).map(k=>`<button data-jump="${k}">${k}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab)setTab(d.tab);
+  else if(d.lay){on[d.lay]=!on[d.lay];mem.set('on',on);render()}
+  else if(d.jump)fit(...JUMP[d.jump]);
+  else if(d.days){days=+d.days;mem.set('days',days);shown=40;render()}
+  else if(d.cam)pick('cam',D.cams.find(c=>c.id==d.cam),true);
+  else if(d.play)play(b,D.cams.find(c=>c.id==d.play));
+  else if(d.call){const c=D.calls.find(c=>c.id==d.call);pick('call',c,true)}
+  else if(d.air)pick('air',D.air[d.air],true);
+  else if(d.chp)pick('chp',D.chp[d.chp],true);
+  else if(b.id=='more'){shown+=40;render()}});
+let qt;document.addEventListener('input',e=>{if(e.target.id!='q')return;clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>{q=v.trim().toLowerCase();shown=40;render();const i=$('q');i.value=v;i.focus();i.setSelectionRange(v.length,v.length)},200)});
+
+/* ---------- live video ---------- */
+function play(b,c){pick('cam',c,true);
+  const go=()=>{const box=document.querySelector(`[data-play="${c.id}"]`),im=box&&box.querySelector('img');if(!im)return;const v=document.createElement('video');v.muted=v.autoplay=v.playsInline=true;
+    if(self.Hls&&Hls.isSupported()){const x=new Hls();x.loadSource(c.v);x.attachMedia(v)}else v.src=c.v;v.onplaying=()=>im.replaceWith(v);v.play().catch(()=>{})};
+  if(self.Hls)go();else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';s.onload=go;document.head.append(s)}}
+
+/* ---------- data ---------- */
+const get=async(u,ms=9000)=>{const r=await fetch(u,{signal:AbortSignal.timeout(ms)});if(!r.ok)throw Error(r.status);return r.json()};
+function prep(){const hr=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',hourCycle:'h23'});
+  for(const c of D.calls){c.ms=Date.parse(c.t);c.nm=name(c.k);c.hr=+hr.format(c.ms)}
+  D.newest=D.calls.reduce((m,c)=>Math.max(m,c.ms),0);D.calls.sort((a,b)=>b.ms-a.ms)}
+async function pull(){ /* each feed fails on its own and keeps its last good value */
+  const day=new Date().toISOString().slice(0,10).replace(/-/g,''),N='https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=9410840&units=english&time_zone=gmt&format=json&';
+  const jobs=[
+   get('https://api.weather.gov/stations/KSMO/observations/latest').then(j=>{const p=j.properties;D.wx={c:p.temperature.value,w:p.windSpeed.value,d:p.windDirection.value}}),
+   get('https://api.weather.gov/alerts/active?point=34.03,-118.68').then(j=>{D.alerts=j.features.map(f=>f.properties.event)}),
+   get('https://marine-api.open-meteo.com/v1/marine?latitude=34.02&longitude=-118.68&current=wave_height,wave_period,wave_direction').then(j=>{D.sea=j.current}),
+   get(N+'date=latest&product=water_temperature').then(j=>{D.wt=j.data[0]}),
+   get(N+`begin_date=${day}&range=36&product=predictions&datum=MLLW&interval=hilo`).then(j=>{D.tide=j.predictions}),
+   get('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/1.0_day.geojson').then(j=>{D.quakes=j.features.map(f=>({m:f.properties.mag,p:f.properties.place,t:f.properties.time,la:f.geometry.coordinates[1],lo:f.geometry.coordinates[0]})).filter(e=>e.la>33.4&&e.la<34.7&&e.lo>-119.6&&e.lo<-117.6)})];
+  const r=await Promise.allSettled(jobs);return r.some(x=>x.status=='fulfilled')}
+const relay=async f=>{const r=await fetch(RELAY+f,{headers:{Authorization:'Bearer '+KEY},signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(r.status);return r.json()};
+async function planes(){try{const j=await relay('air'),lag=(Date.now()-j.at)/1000;const k=sel&&D.air.includes(sel)&&sel.f;D.air=j.data;D.airOk=true;glide(Math.max(0,Math.min(20,lag)));if(k){sel=D.air.find(a=>a.f==k)||null;if(!sel)close()}}catch{D.air=[];D.airOk=false}draw()}
+/* between fixes, move each plane along its last heading and speed */
+function glide(sec){for(const a of D.air){const m=a.gs*sec/3600/60,t=a.tr*Math.PI/180;a.la+=m*Math.cos(t);a.lo+=m*Math.sin(t)/K}}
+async function chp(){try{D.chp=(await relay('chp')).data;D.chpOk=true}catch{D.chp=[];D.chpOk=false}draw()}
+async function camCheck(){try{const u=new Set((await relay('cams')).data);for(const c of D.cams)c.s=u.has(c.id)?'up':c.s=='up'?'down':c.s;D.camsOk=true}catch{if(D.camsOk==null)D.camsOk=false}draw()}
+async function saved(){const[a,b]=await Promise.all([get('data/calls.json?t='+Date.now(),30000),get('data/cams.json?t='+Date.now(),30000)]);return{at:a.at,calls:a.calls,cams:b.cams}}
+function tick(){$('clock').textContent=fmt(Date.now(),{hour:'numeric',minute:'2-digit'})}
+const calm=()=>document.activeElement?.id!='q'&&!document.querySelector('video');
+const redo=()=>{if(calm()){const v=$('view'),y=v.scrollTop;render();v.scrollTop=y}};
+(async()=>{
+  tick();setInterval(tick,5000);render();
+  const size=()=>{const r=$('mapbox').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;draw()};
+  size();const ro=new ResizeObserver(size);ro.observe($('mapbox'));
+  try{const[g,d]=await Promise.all([get('data/geo.json',30000),saved()]);G=g;D={...d,air:[],chp:[]}}catch{$('mode').textContent='Could not load the map data. Reload to try again.';return}
+  buildMap();prep();fit(...JUMP['Whole coast']);render();document.fonts?.ready.then(draw);
+  const status=ok=>{const any=ok||D.airOk||D.chpOk||D.camsOk;$('mode').innerHTML=any?'<b>Live</b>':'Offline. Showing saved calls.'};
+  const slow=async()=>{let ok=false;await Promise.all([pull().then(v=>{ok=v;status(v);redo()}),chp().then(redo),camCheck().then(redo)]);status(ok);redo()};
+  let last=performance.now();
+  setInterval(()=>{const n=performance.now(),s=(n-last)/1000;last=n;if(document.hidden||!D.air.length||s>30)return;glide(s);if(on.air)draw()},200);
+  const airLoop=()=>planes().then(()=>{if(tab=='sky')redo()});
+  slow();airLoop();
+  setInterval(()=>{if(!document.hidden)airLoop()},15000);
+  setInterval(()=>{if(!document.hidden)slow()},120000);
+  setInterval(async()=>{if(document.hidden)return;try{const d=await saved(),was=new Map(D.cams.map(c=>[c.id,c.s]));for(const c of d.cams)if(was.get(c.id)=='up')c.s='up';Object.assign(D,d);prep();redo()}catch{}},6e5);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();D.air=[];slow();airLoop()}});
+})();
+}
+</script>
 </body>
 </html>

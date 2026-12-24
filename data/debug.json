@@ -1,45 +1,13 @@
 {
- "abc_columns": [
-  "License Type",
-  "File Number",
-  "Lic or App",
-  "Type Status",
-  "Type Orig Iss Date",
-  "Expir Date",
-  "Fee Codes",
-  "Dup Counts",
-  "Master Ind",
-  "Term in # of Months",
-  "Geo Code",
-  "District",
-  "Primary Name",
-  "Prem Addr 1",
-  "Prem Addr 2",
-  "Prem City",
-  "Prem State",
-  "Prem Zip",
-  "DBA Name",
-  "Mail Addr 1",
-  "Mail Addr 2",
-  "Mail City",
-  "Mail State",
-  "Mail Zip",
-  "Prem County",
-  "Prem Census Tract #"
- ],
- "abc_first_lines": [
-  "\u00ef\u00bb\u00bf\"Updated Wednesday 23rd of December 2026 02:50:22 AM\"",
-  "\"License Type\",\"File Number\",\"Lic or App\",\"Type Status\",\"Type Orig Iss Date\",\"Expir Date\",\"Fee Codes\",\"Dup Counts\",\"Master Ind\",\"Term in # of Months\",\"Geo Code\",District,\"Primary Name\",\"Prem Addr 1\",\" Prem Addr 2\",\"Prem City\",\" Prem State\",\"Prem Zip\",\"DBA Name\",\"Mail Addr 1\",\"Mail Addr 2\",\"Mail City\",\"Mail State\",\"Mail Zip\",\"Prem County\",\"Prem Census Tract #\"",
-  "10,00568867,LIC,ACTIVE,22-FEB-2017,31-JAN-2027,P40,\"  \",Y,12,0113,22,\"SOUTHERN GLAZER'S WINE AND SPIRITS OF NEW MEXICO  \",\"33321 DOWE AVE\",\" \",\"UNION CITY\",CA,94587-2033,\"SOUTHERN GLAZER'S OF NM\",\"1600 NW 163RD ST\",\"ATTN:  TAMMY LOVE\",MIAMI,FL,33169-1003,ALAMEDA,4403.01",
-  "19,00638876,LIC,ACTIVE,29-SEP-2022,31-OCT-2027,P0,\"  \",Y,12,1952,02,\"ULTRA PURE LLC\",\"11903 PIKE ST\",\" \",\"SANTA FE SPRINGS\",CA,90670-2955,\"ULTRA PURE LLC\",\"50 OLD KINGS HWY N\",\" \",DARIEN,CT,06820-4609,\"LOS ANGELES\",5027.00"
- ],
- "abc_zip_files": [
-  [
-   "ABC-DailyDataExport.csv",
-   27753433
-  ]
- ],
- "generated_at": "2026-12-24T08:44:15Z",
+ "calls": {
+  "count": 1246,
+  "ok": true
+ },
+ "cams": {
+  "count": 32,
+  "ok": true
+ },
+ "generated_at": "2026-12-24T09:01:35Z",
  "police_first_records": [
   {
    "_id": 2310300,
@@ -89,27 +57,5 @@
   "2026-12-22"
  ],
  "police_total_returned": 2500,
- "police_with_received_time": 2500,
- "sources": {
-  "business": {
-   "count": 682,
-   "ok": true,
-   "updated": "2026-12-24T08:44:15Z"
-  },
-  "liquor": {
-   "count": 71,
-   "ok": true,
-   "updated": "2026-12-24T08:44:15Z"
-  },
-  "permit": {
-   "count": 316,
-   "ok": true,
-   "updated": "2026-12-24T08:44:15Z"
-  },
-  "police": {
-   "count": 1053,
-   "ok": true,
-   "updated": "2026-12-24T08:44:15Z"
-  }
- }
+ "police_with_received_time": 2500
 }

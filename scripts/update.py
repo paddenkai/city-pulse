@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 """
-City Pulse data updater.
+City Pulse data updater. Writes the two files the page can't build for itself:
 
-Pulls public Santa Monica data and writes one small file the app reads:
-  data/pulse.json
+  data/calls.json  Santa Monica police calls (city open data, pins from the US Census geocoder)
+  data/cams.json   Caltrans cameras on PCH and I-10 from Malibu to Santa Monica
 
-Sources
-  - Santa Monica Open Data (CKAN datastore API)
-      police calls for service, active building permits, active business licenses
-  - California ABC daily license export (zipped CSV) for liquor licenses
-  - US Census geocoder for addresses that come without coordinates
+Everything else on the page is live: weather, ocean and quakes straight from the browser,
+aircraft, CHP incidents and camera status through the Supabase relay.
 
-Standard library only, so the GitHub Action needs no pip install.
-Each source is independent: if one fails, the others still update and the
-failure is recorded in pulse.json under "sources".
+Standard library only. If a source fails, the last good file stays in place.
 """
 
-import csv
-import io
 import json
 import os
 import re
@@ -25,28 +18,23 @@ import sys
 import time
 import urllib.parse
 import urllib.request
-import zipfile
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 STATE = os.path.join(DATA, "state")
-OUT = os.path.join(DATA, "pulse.json")
 
 CKAN = "https://data.santamonica.gov/api/3/action/datastore_search"
 RES_POLICE = "f3a4e0d3-1cbb-4f97-9e52-fa178a133ebe"
-RES_PERMITS = "d6867c7d-89bc-4975-be35-4d2673a4764b"
-RES_BUSINESS = "484fe63d-a388-43fa-9714-8601254afcf0"
-ABC_ZIP = "https://www.abc.ca.gov/wp-content/uploads/DailyExport-CSV.zip"
 CENSUS = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
+CALTRANS = "https://cwwp2.dot.ca.gov/data/d7/cctv/cctvStatusD07.json"
 
-POLICE_HOURS = 168         # how far back police calls go (the city feed runs about a day behind)
-PERMIT_DAYS = 45           # how far back permits go
-NEW_BUSINESS_DAYS = 60     # how long a newly-seen business stays "new"
-LIQUOR_ISSUED_DAYS = 120   # recently issued liquor licenses to show
+POLICE_HOURS = 192         # 7 days of calls plus a day, because the city feed runs about a day behind
 GEOCODE_PER_RUN = 400      # cap on Census lookups per run (cache fills over time)
 
-UA = {"User-Agent": "CityPulse/1.0 (personal open-data project)"}
+UA = {"User-Agent": "CityPulse/2.0 (personal open-data project)"}
+PACIFIC = ZoneInfo("America/Los_Angeles")
 NOW = datetime.now(timezone.utc)
 DEBUG = {}  # written to data/debug.json so problems can be diagnosed from the repo
 
@@ -100,18 +88,6 @@ def ckan(resource_id, limit=1000, offset=0, sort=None):
     return body["result"]
 
 
-def ckan_all(resource_id, page=5000, max_rows=100000):
-    rows, offset = [], 0
-    while offset < max_rows:
-        res = ckan(resource_id, limit=page, offset=offset)
-        recs = res.get("records", [])
-        rows.extend(recs)
-        if len(recs) < page:
-            break
-        offset += page
-    return rows
-
-
 def parse_dt(v):
     """Parse the assorted date formats these sources use. Returns aware UTC datetime or None."""
     if not v:
@@ -123,12 +99,9 @@ def parse_dt(v):
                 "%Y-%m-%d", "%m/%d/%Y", "%m/%d/%Y %H:%M:%S", "%d-%b-%Y", "%Y%m%d"):
         try:
             dt = datetime.strptime(s[:26], fmt)
-            # City timestamps are local Pacific time with no zone attached.
-            # Approximate offset: PDT (-7) Mar-Oct, PST (-8) otherwise. Good enough for a feed.
-            off = 7 if 3 <= dt.month <= 10 else 8
             if dt.year < 2000:
                 return None  # placeholder dates like 0001-01-01
-            return (dt + timedelta(hours=off)).replace(tzinfo=timezone.utc)
+            return dt.replace(tzinfo=PACIFIC).astimezone(timezone.utc)
         except ValueError:
             continue
     return None
@@ -205,6 +178,8 @@ class Geocoder:
         return None
 
     def save(self):
+        # keep only block-level police addresses
+        self.cache = {k: v for k, v in self.cache.items() if k.endswith(", SANTA MONICA, CA")}
         save_json(self.path, self.cache, pretty=True)
 
 
@@ -246,19 +221,12 @@ def fetch_police(geo):
             lat, lng = (ll if ll else (None, None))
         call = tidy(r.get("call_type"))
         items.append({
-            "id": f"pd-{r.get('incident_number')}",
-            "cat": "police",
+            "id": str(r.get("incident_number")),
             "t": iso(t),
-            "title": call or "Police call",
-            "addr": title_case(r.get("location")),
-            "lat": lat, "lng": lng,
-            "d": {
-                "disposition": tidy(r.get("disposition")),
-                "cleared": iso(parse_dt(r.get("cleared_time"))),
-                "beat": tidy(r.get("beat")),
-                "incident": r.get("incident_number"),
-                "date_only": not r.get("received_time"),
-            },
+            "k": call or "Police call",
+            "a": title_case(r.get("location")),
+            "la": lat, "lo": lng,
+            "o": tidy(r.get("disposition")),
         })
     if recs and not items:
         newest = recs[0].get("received_time") or recs[0].get("incident_date")
@@ -266,295 +234,61 @@ def fetch_police(geo):
     return items
 
 
-# ---------- building permits ----------
+# ---------- cameras ----------
 
-def fetch_permits():
-    cutoff = NOW - timedelta(days=PERMIT_DAYS)
-    recs = ckan_all(RES_PERMITS)
-    items = []
-    for r in recs:
-        issued = parse_dt(r.get("date_issued"))
-        entered = parse_dt(r.get("date_entered"))
-        t = max([d for d in (issued, entered) if d], default=None)
-        if not t or t < cutoff:
-            continue
-        lat, lng = num(r.get("latitude")), num(r.get("longitude"))
-        ptype = title_case(r.get("permit_type_desc") or r.get("permit_type"))
-        sub = title_case(r.get("permit_sub_type"))
-        desc = tidy(r.get("description"))
-        val = num(r.get("valuation"))
-        items.append({
-            "id": f"bp-{r.get('permit_number')}",
-            "cat": "permit",
-            "t": iso(t),
-            "title": " · ".join([x for x in (ptype, sub) if x]) or "Building permit",
-            "addr": title_case(r.get("address")),
-            "lat": lat, "lng": lng,
-            "d": {
-                "status": tidy(r.get("status")),
-                "stage": "Issued" if issued and issued == t else "Filed",
-                "project": title_case(r.get("project_type")),
-                "desc": desc[:400],
-                "valuation": val,
-                "units": tidy(r.get("number_of_units")),
-                "permit": r.get("permit_number"),
-            },
-        })
-    return items
-
-
-# ---------- new business licenses (detected by first appearance) ----------
-
-def fetch_businesses(geo):
-    seen_path = os.path.join(STATE, "business_seen.json")
-    seen = load_json(seen_path, None)
-    first_run = seen is None
-    seen = seen or {}
-
-    recs = ckan_all(RES_BUSINESS)
-    today = NOW.strftime("%Y-%m-%d")
-    current = {}
-    for r in recs:
-        lic = tidy(r.get("license_number"))
-        if not lic:
-            continue
-        current[lic] = r
-        if lic not in seen:
-            # On the very first run everything is a baseline, not "new".
-            seen[lic] = "baseline" if first_run else today
-
-    if first_run:
-        log(f"business: first run, recorded {len(seen)} existing licenses as baseline")
-
-    cutoff = (NOW - timedelta(days=NEW_BUSINESS_DAYS)).strftime("%Y-%m-%d")
-    items = []
-    for lic, first in seen.items():
-        if first == "baseline" or first < cutoff or lic not in current:
-            continue
-        r = current[lic]
-        addr = tidy(r.get("address"))
-        full = f"{addr}, {tidy(r.get('city')) or 'Santa Monica'}, CA {tidy(r.get('zip_code'))}"
-        ll = geo.lookup(full)
-        items.append({
-            "id": f"bl-{lic}",
-            "cat": "business",
-            "t": first + "T16:00:00Z",
-            "title": title_case(r.get("dba")) or "New business",
-            "addr": title_case(addr),
-            "lat": ll[0] if ll else None, "lng": ll[1] if ll else None,
-            "d": {
-                "type": title_case(r.get("business_type")),
-                "status": tidy(r.get("business_status") or r.get("license_status")),
-                "license": lic,
-                "first_seen": first,
-            },
-        })
-
-    # drop licenses that have disappeared so the state file doesn't grow forever
-    seen = {k: v for k, v in seen.items() if k in current}
-    save_json(seen_path, seen, pretty=True)
-    return items
-
-
-# ---------- liquor licenses (CA ABC export) ----------
-
-ABC_TYPES = {
-    "01": "Beer manufacturer", "02": "Winegrower", "20": "Off-sale beer & wine (store)",
-    "21": "Off-sale general (liquor store)", "23": "Small brewery", "40": "On-sale beer",
-    "41": "Beer & wine (restaurant)", "42": "Beer & wine (bar/tavern)",
-    "47": "Full bar (restaurant)", "48": "Full bar (bar/nightclub)",
-    "57": "Special on-sale general", "58": "Caterer", "59": "Beer & wine (seasonal)",
-    "64": "Special on-sale general", "66": "Controlled access cabinet",
-    "68": "Portable bar", "70": "On-sale general restrictive service (hotel)",
-    "74": "Craft distiller", "75": "Brewpub", "77": "Event permit",
-    "80": "Bed & breakfast (wine)", "86": "Instructional tasting", "87": "Neighborhood restricted",
-    "90": "Music venue",
+CAM_NAMES = {
+    "101": "McClure Tunnel", "102": "McClure Tunnel east", "105": "Cloverfield Blvd",
+    "204": "East Malibu crossing", "238": "Pier to Cross Creek", "240": "West of Big Rock",
+    "242": "East of Las Flores", "243": "Las Flores / Rambla",
 }
-ON_SALE = {"40", "41", "42", "47", "48", "57", "64", "70", "75", "87", "90"}
 
 
-def norm(h):
-    return re.sub(r"[^a-z0-9]", "", h.lower())
-
-
-def pick(cols, *cands, exclude=()):
-    """Find a column whose normalized name contains all words of one candidate."""
-    for cand in cands:
-        parts = [norm(p) for p in cand.split()]
-        for c in cols:
-            n = norm(c)
-            if all(p in n for p in parts) and not any(norm(x) in n for x in exclude):
-                return c
-    return None
-
-
-def fetch_liquor(geo):
-    raw = http_get(ABC_ZIP, timeout=180)
-    zf = zipfile.ZipFile(io.BytesIO(raw))
-    DEBUG["abc_zip_files"] = [(i.filename, i.file_size) for i in zf.infolist()]
-    name = max((i for i in zf.infolist() if not i.is_dir()), key=lambda i: i.file_size).filename
-    text = zf.read(name).decode("latin-1")
-    lines = text.splitlines()
-    DEBUG["abc_first_lines"] = [l[:600] for l in lines[:4]]
-    # The header may not be on the first line; use the first line that looks like one.
-    start = next((i for i, l in enumerate(lines[:20]) if re.search(r"(?i)city", l) and l.count(",") > 5), 0)
-    reader = csv.DictReader(io.StringIO("\n".join(lines[start:])))
-    cols = [c.strip() for c in (reader.fieldnames or [])]
-    reader.fieldnames = cols
-    DEBUG["abc_columns"] = cols
-    log("ABC columns:", cols)
-
-    c_city = pick(cols, "prem city", "premises city", "city", exclude=("mail",))
-    c_addr = pick(cols, "prem addr 1", "prem addr", "premises address", "prem street", exclude=("mail", "2"))
-    c_zip = pick(cols, "prem zip", "premises zip", "zip", exclude=("mail",))
-    c_type = pick(cols, "license type", "lic type")
-    c_status = pick(cols, "type status", "status")
-    c_licapp = pick(cols, "lic or app", "licapp", "license or application")
-    c_file = pick(cols, "file number", "file num", "license number")
-    c_dba = pick(cols, "dba name", "dba")
-    c_owner = pick(cols, "primary name", "primary owner", "owner")
-    c_orig = pick(cols, "orig iss date", "original issue", "orig iss", "issue date")
-    log("ABC column map:", dict(city=c_city, addr=c_addr, zip=c_zip, type=c_type, status=c_status,
-                                licapp=c_licapp, file=c_file, dba=c_dba, owner=c_owner, orig=c_orig))
-    if not (c_city and c_addr and c_type):
-        raise RuntimeError("ABC export columns not recognized; see log for header")
-
-    seen_path = os.path.join(STATE, "liquor_seen.json")
-    seen = load_json(seen_path, None)
-    first_run = seen is None
-    seen = seen or {}
-    today = NOW.strftime("%Y-%m-%d")
-    issued_cutoff = NOW - timedelta(days=LIQUOR_ISSUED_DAYS)
-
-    # Each business can hold several license types under one ABC file number; group them.
-    groups, current = {}, set()
-    for r in reader:
-        if tidy(r.get(c_city)).upper() != "SANTA MONICA":
+def fetch_cams():
+    cams = []
+    for row in json.loads(http_get(CALTRANS))["data"]:
+        c = row["cctv"]
+        loc = c["location"]
+        la, lo = num(loc["latitude"]), num(loc["longitude"])
+        if la is None or lo is None or loc["route"] not in ("SR-1", "I-10"):
             continue
-        ltype = tidy(r.get(c_type)).zfill(2)[-2:]
-        if ltype not in ABC_TYPES:
-            continue  # wholesalers, importers, distributors: not bars or shops
-        status = tidy(r.get(c_status)).upper() if c_status else ""
-        if any(x in status for x in ("SUREND", "REVOK", "CANCEL", "EXPIR")):
+        if not (33.96 < la < 34.12 and -118.98 < lo < -118.455):
             continue
-        licapp = tidy(r.get(c_licapp)).upper() if c_licapp else ""
-        fileno = tidy(r.get(c_file)) if c_file else ""
-        key = f"{fileno}-{ltype}"
-        current.add(key)
-        if key not in seen:
-            seen[key] = "baseline" if first_run else today
-        g = groups.setdefault(fileno or key, {"rows": [], "keys": []})
-        g["rows"].append((r, ltype, status, licapp))
-        g["keys"].append(key)
-
-    new_cutoff = (NOW - timedelta(days=NEW_BUSINESS_DAYS)).strftime("%Y-%m-%d")
-    items = []
-    for fileno, g in groups.items():
-        rows = g["rows"]
-        types = sorted({lt for _, lt, _, _ in rows})
-        statuses = {st for _, _, st, _ in rows}
-        is_app = any(la.startswith("APP") for _, _, _, la in rows)
-        new_app = is_app and any("PEND" in st for st in statuses)      # brand-new license application
-        change_app = is_app and not new_app                             # application at an already-licensed spot
-        origs = [parse_dt(r.get(c_orig)) for r, _, _, _ in rows if c_orig]
-        origs = [o for o in origs if o]
-        orig = max(origs) if origs else None
-        recent = (not is_app) and orig is not None and orig >= issued_cutoff
-        firsts = [seen[k] for k in g["keys"] if seen[k] != "baseline"]
-        first_seen = min(firsts) if firsts else None
-        newly_seen = first_seen is not None and first_seen >= new_cutoff
-        if not (new_app or change_app or recent or newly_seen):
+        m = re.search(r"\((\d+)\)\s*(.*)$", loc["locationName"])
+        if not m:
             continue
-
-        r0 = rows[0][0]
-        addr = tidy(r0.get(c_addr))
-        zipc = tidy(r0.get(c_zip))[:5] if c_zip else ""
-        ll = geo.lookup(f"{addr}, Santa Monica, CA {zipc}")
-        dba = title_case(r0.get(c_dba)) if c_dba else ""
-        owner = title_case(r0.get(c_owner)) if c_owner else ""
-
-        if new_app:
-            stage = "New application"
-        elif change_app:
-            stage = "Filing at existing spot"
-        elif recent:
-            stage = "Recently issued"
-        else:
-            stage = "Newly listed"
-        t = parse_dt(first_seen) if first_seen else (orig if recent else None)
-        undated = t is None
-        t = t or NOW
-
-        # lead with the most bar-relevant license type
-        rank = ["48", "47", "70", "57", "64", "42", "41", "75", "40", "90", "87", "21", "20"]
-        main_t = sorted(types, key=lambda x: rank.index(x) if x in rank else 99)[0]
-        items.append({
-            "id": f"abc-{fileno}",
-            "cat": "liquor",
-            "t": iso(t),
-            "title": dba or owner or "Liquor license",
-            "addr": title_case(addr),
-            "lat": ll[0] if ll else None, "lng": ll[1] if ll else None,
-            "d": {
-                "stage": stage,
-                "type": main_t,
-                "type_desc": ABC_TYPES.get(main_t),
-                "types": [f"{ABC_TYPES.get(x)} ({x})" for x in types],
-                "on_sale": any(x in ON_SALE for x in types),
-                "full_bar": any(x in ("47", "48", "57", "64", "70") for x in types),
-                "status": ", ".join(sorted(statuses)),
-                "owner": owner,
-                "file": fileno,
-                "undated": undated,
-            },
+        img = c["imageData"]
+        cams.append({
+            "id": m.group(1), "n": CAM_NAMES.get(m.group(1), tidy(m.group(2))), "r": loc["route"],
+            "la": la, "lo": lo,
+            "v": img.get("streamingVideoURL") or "", "i": img["static"]["currentImageURL"],
+            "s": "down" if c["inService"] == "true" else "off",  # the page finds out which are up
         })
-
-    seen = {k: v for k, v in seen.items() if k in current}
-    save_json(seen_path, seen, pretty=True)
-    return items
+    if not cams:
+        raise RuntimeError("no cameras found; the Caltrans format may have changed")
+    return cams
 
 
 # ---------- main ----------
 
 def main():
     os.makedirs(STATE, exist_ok=True)
-    previous = load_json(OUT, {"items": [], "sources": {}})
-    prev_by_cat = {}
-    for it in previous.get("items", []):
-        prev_by_cat.setdefault(it["cat"], []).append(it)
-
     geo = Geocoder()
-    out_items, sources = [], {}
-
-    jobs = [
-        ("police", lambda: fetch_police(geo)),
-        ("permit", fetch_permits),
-        ("business", lambda: fetch_businesses(geo)),
-        ("liquor", lambda: fetch_liquor(geo)),
-    ]
-    for cat, fn in jobs:
+    failed = 0
+    for name, fn in (("calls", lambda: fetch_police(geo)), ("cams", fetch_cams)):
         try:
-            items = fn()
-            out_items.extend(items)
-            sources[cat] = {"ok": True, "count": len(items), "updated": iso(NOW)}
-            log(f"{cat}: {len(items)} items")
+            rows = fn()
+            if not rows:
+                raise RuntimeError("source returned nothing recent")
+            save_json(os.path.join(DATA, name + ".json"), {"at": iso(NOW), name: rows})
+            DEBUG[name] = {"ok": True, "count": len(rows)}
         except Exception as e:  # noqa: BLE001
-            # keep the last good data for this source instead of blanking it
-            kept = prev_by_cat.get(cat, [])
-            out_items.extend(kept)
-            old = previous.get("sources", {}).get(cat, {})
-            sources[cat] = {"ok": False, "count": len(kept), "error": str(e)[:300],
-                            "updated": old.get("updated")}
-            log(f"{cat}: FAILED ({e}); kept {len(kept)} previous items")
-
+            failed += 1
+            DEBUG[name] = {"ok": False, "error": str(e)[:300]}
+        log(name, DEBUG[name])
     geo.save()
     DEBUG["generated_at"] = iso(NOW)
-    DEBUG["sources"] = sources
     save_json(os.path.join(DATA, "debug.json"), DEBUG, pretty=True)
-    out_items.sort(key=lambda x: x.get("t") or "", reverse=True)
-    save_json(OUT, {"generated_at": iso(NOW), "sources": sources, "items": out_items})
-    log(f"wrote {len(out_items)} items to {OUT}")
-    if not any(s["ok"] for s in sources.values()):
+    if failed == 2:
         sys.exit(1)
 
 
