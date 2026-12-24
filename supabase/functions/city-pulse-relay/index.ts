@@ -1,8 +1,9 @@
-// City Pulse relay: fetches three fixed public feeds that browsers can't read directly.
+// City Pulse relay: fetches four fixed public feeds that browsers can't read directly.
 // Read-only. Uses no database tables and no secrets.
 //   ?feed=air   aircraft over the Santa Monica / Malibu coast (adsb.fi, personal non-commercial use)
 //   ?feed=chp   current CHP incidents on this stretch
 //   ?feed=cams  which Caltrans camera streams are up
+//   ?feed=fire  ALERTCalifornia wildfire cameras on this stretch and when each last sent a frame
 const BOX = { s: 33.95, n: 34.2, w: -119.04, e: -118.39 };
 const inBox = (la: number, lo: number) => la > BOX.s && la < BOX.n && lo > BOX.w && lo < BOX.e;
 const UA = { "User-Agent": "CityPulse/2.0 (personal project)" };
@@ -60,8 +61,19 @@ async function cams() {
   return up;
 }
 
+async function fire() {
+  const j = await (await grab("https://cameras.alertcalifornia.org/public-camera-data/all_cameras-v3.json", 20000)).json();
+  const out = [];
+  for (const x of j.features || []) {
+    const [lo, la] = x.geometry?.coordinates || [], p = x.properties || {};
+    if (/^[\w-]+$/.test(p.id || "") && inBox(la, lo)) out.push({ id: p.id, n: p.name || p.id, la, lo, ts: (p.last_frame_ts || 0) * 1000 });
+  }
+  if (!out.length) throw new Error("no wildfire cameras found");
+  return out;
+}
+
 const FEEDS: Record<string, { ttl: number; get: () => Promise<unknown> }> = {
-  air: { ttl: 14, get: air }, chp: { ttl: 60, get: chp }, cams: { ttl: 180, get: cams },
+  air: { ttl: 14, get: air }, chp: { ttl: 60, get: chp }, cams: { ttl: 180, get: cams }, fire: { ttl: 180, get: fire },
 };
 type Hit = { at: number; data: unknown };
 const good = new Map<string, Hit>(), busy = new Map<string, Promise<Hit>>(), wait = new Map<string, number>();

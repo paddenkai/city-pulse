@@ -69,6 +69,7 @@ h2:not(:first-child){margin-top:26px}
 .road{display:grid;gap:2px;margin-top:10px}
 .road button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
 .road em{margin-left:auto;font-style:normal;font-size:14px;color:var(--dim)}
+.look{margin:0}.look img{aspect-ratio:16/9;object-fit:contain}.sq.fire{transform:rotate(45deg) scale(.85);border-radius:1px}.sq.fire.up{background:#c9ec6b;border-color:#c9ec6b}
 .sq{flex:none;width:12px;height:12px;border:2px solid #5b7478;border-radius:3px}.sq.up{background:var(--cam);border-color:var(--cam)}
 .pick{display:flex;gap:6px;margin:12px 0}
 .pick button{flex:1;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600;color:var(--dim)}.pick [aria-pressed=true]{background:#24393e;color:var(--ink)}
@@ -79,6 +80,7 @@ h2:not(:first-child){margin-top:26px}
 .sea b{display:block;font-size:32px;font-weight:800;line-height:1.05}.sea b small{font-size:17px;font-weight:600}
 .hrs{display:flex;align-items:flex-end;gap:2px;height:130px;margin-top:12px}
 .hrs i{flex:1;background:#8c3a5b;border-radius:2px 2px 0 0;min-height:2px}.hrs i.hi{background:var(--call)}
+.hrs.mb i{background:#4b5b96}.hrs.mb i.hi,.hb.mb i{background:#8fa8ff}
 .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:4px}
 .hb{display:grid;grid-template-columns:minmax(0,150px) 1fr 34px;align-items:center;gap:10px;font-size:15px;margin-top:9px}
 .hb i{height:16px;background:var(--call);border-radius:2px;display:block}.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
@@ -95,9 +97,9 @@ const RELAY='https://xthugqvchaibpynitfnb.supabase.co/functions/v1/city-pulse-re
 const $=i=>document.getElementById(i),TZ='America/Los_Angeles';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('cp2:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cp2:'+k,JSON.stringify(v))}catch{}}};
-const LAY={cams:['Cameras','#7fe0ee'],calls:['Police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['CHP','#ff9a56']};
-const on=mem.get('on',{cams:true,calls:true,heat:false,air:true,chp:true});
-let tab=mem.get('tab','cams'),days=mem.get('days',3),q='',D=null,G=null,sel=null,openCam=null,shown=40;
+const LAY={cams:['Cameras','#7fe0ee'],calls:['SM police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['CHP','#ff9a56'],sher:['Sheriff','#8fa8ff'],fire:['Wildfire cams','#c9ec6b']};
+const on={cams:true,calls:true,heat:false,air:true,chp:true,sher:true,fire:true,...mem.get('on',{})};
+let who=mem.get('who','sm'),openSite=null,tab=mem.get('tab','cams'),days=mem.get('days',3),q='',D=null,G=null,sel=null,openCam=null,shown=40;
 
 /* ---------- names ---------- */
 const CODE={211:'Robbery',240:'Assault',242:'Battery',245:'Assault with weapon',415:'Disturbance',459:'Burglary',484:'Theft',487:'Grand theft',488:'Petty theft',594:'Vandalism',602:'Trespassing',647:'Disorderly conduct',5150:'Mental health hold',10851:'Stolen vehicle',20001:'Hit and run, injury',20002:'Hit and run',23152:'DUI'};
@@ -136,6 +138,9 @@ const PLACE=[['Santa Monica',34.0265,-118.4865,1],['Malibu',34.046,-118.69,1],['
 const ZW=()=>w/(cam.z*K*1e5); /* degrees of longitude on screen */
 let raf=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 const calls=()=>{if(!D)return[];const end=D.newest,cut=end-days*864e5;return D.calls.filter(c=>c.ms>=cut&&(!q||(c.nm+' '+c.a).toLowerCase().includes(q)))};
+const sher=()=>D&&D.sher?D.sher.filter(c=>!q||(c.nm+' '+c.det+' '+c.a).toLowerCase().includes(q)):[];
+const SITES=()=>{const m=new Map();for(const c of D.fire||[]){const k=c.id.replace(/-cam\d+$/,'');if(!m.has(k))m.set(k,{k,n:c.n.replace(/( North| South)? (\d|[EW])$/,'').replace(/ TCM$/,''),la:c.la,lo:c.lo,cams:[]});m.get(k).cams.push(c)}
+  return[...m.values()].map(x=>({...x,up:x.cams.some(c=>Date.now()-c.ts<36e5)})).sort((a,b)=>a.lo-b.lo)};
 function paint(){
   raf=0;if(!P.sea)return;const r=Math.min(2,devicePixelRatio||1);
   cx.setTransform(r,0,0,r,0,0);cx.fillStyle='#15262a';cx.fillRect(0,0,w,h);
@@ -148,12 +153,14 @@ function paint(){
   cx.fillStyle='#0a1418';cx.fill(P.sea);cx.fillRect(-9e4,24500,(-118.39-W0)*1e5*K+9e4,9e4);st(P.deep,'#16303a',1);st(P.coast,'#8fb4b6',1.3);
   cx.setTransform(r,0,0,r,0,0);
   if(D){
-    const cs=on.calls||on.heat?calls():[];
+    const cs=on.calls||on.heat?calls():[],ss=on.sher||on.heat?sher():[];
     if(on.heat){cx.globalCompositeOperation='lighter';const R=Math.max(12,Math.min(60,z*260));
-      for(const c of cs){if(c.la==null)continue;const[x,y]=at(c.la,c.lo);if(x<-R||y<-R||x>w+R||y>h+R)continue;
+      for(const c of [...cs,...ss]){if(c.la==null)continue;const[x,y]=at(c.la,c.lo);if(x<-R||y<-R||x>w+R||y>h+R)continue;
         const g=cx.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(255,70,130,.13)');g.addColorStop(1,'rgba(255,70,130,0)');cx.fillStyle=g;cx.fillRect(x-R,y-R,2*R,2*R)}
       cx.globalCompositeOperation='source-over'}
     if(on.calls){cx.fillStyle='#ff5c9a';for(const c of cs){if(c.la==null)continue;const[x,y]=at(c.la,c.lo);cx.globalAlpha=on.heat?.45:.7;cx.beginPath();cx.arc(x,y,ZW()<.12?4.5:2.6,0,7);cx.fill()}cx.globalAlpha=1}
+    if(on.sher){cx.fillStyle='#8fa8ff';for(const c of ss){const[x,y]=at(c.la,c.lo);cx.globalAlpha=.8;cx.beginPath();cx.arc(x,y,ZW()<.15?4.5:3,0,7);cx.fill()}cx.globalAlpha=1}
+    if(on.fire)for(const f of SITES()){const[x,y]=at(f.la,f.lo),k=ZW()<.15?9:7;cx.beginPath();cx.moveTo(x,y-k);cx.lineTo(x+k,y);cx.lineTo(x,y+k);cx.lineTo(x-k,y);cx.closePath();cx.fillStyle=f.up?'#c9ec6b':'#15262a';cx.fill();cx.lineWidth=1.6;cx.strokeStyle=f.up?'#0c181b':'#8a9a5c';cx.stroke()}
     if(on.chp)for(const c of D.chp){const[x,y]=at(c.la,c.lo);cx.fillStyle='#ff9a56';cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+9,y+7);cx.lineTo(x-9,y+7);cx.fill()}
     if(on.cams){const s=ZW()<.15?13:8;
       for(const c of [...D.cams].sort((a,b)=>(a.s=='up')-(b.s=='up'))){const[x,y]=at(c.la,c.lo),u=c.s=='up',k=u?s+4:s;
@@ -179,14 +186,15 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 function hit(x,y){if(!D)return;let b=null,bd=24;const t=(k,o,adv)=>{if(o.la==null)return;const[a,c]=at(o.la,o.lo),d=Math.hypot(a-x,c-y)-adv;if(d<bd){bd=d;b=[k,o]}};
   if(on.air)D.air.forEach(o=>t('air',o,6));if(on.chp)D.chp.forEach(o=>t('chp',o,5));
-  if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.calls)calls().forEach(o=>t('call',o,0));
+  if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.fire)SITES().forEach(o=>t('fire',o,4));if(on.calls)calls().forEach(o=>t('call',o,0));if(on.sher)sher().forEach(o=>t('sher',o,0));
   b?pick(b[0],b[1]):close()}
 const CS={up:'Sending a picture',down:'No picture right now',off:'Down for construction'};
 function pick(k,o,go){sel=o;
   if(go&&o.la!=null){cam.x=px(o.lo);cam.y=py(o.la);cam.z=Math.max(cam.z,w/(.05*K*1e5))}
   const T={cam:()=>[o.n,`${o.r=='SR-1'?'PCH':'I-10'} camera ${o.id}. ${CS[o.s]}.`],call:()=>[o.nm,`${o.a}. ${when(o.t)}.${o.o?' '+low(o.o)+'.':''}`],
-    air:()=>[o.f||'Aircraft',`${o.t||'Unknown type'} at ${Number(o.alt).toLocaleString()} ft, ${Math.round(o.gs*1.151)} mph, heading ${compass(o.tr)}.`],chp:()=>[o.k,`${o.a}. ${o.tm||''}`]}[k]();
+    air:()=>[o.f||'Aircraft',`${o.t||'Unknown type'} at ${Number(o.alt).toLocaleString()} ft, ${Math.round(o.gs*1.151)} mph, heading ${compass(o.tr)}.`],chp:()=>[o.k,`${o.a}. ${o.tm||''}`],sher:()=>[o.nm,`${o.a}. ${o.day}. ${o.det}.`],fire:()=>[o.n,`Wildfire lookout, ${o.cams.length} cameras. ${o.up?'Sending pictures':'No recent picture'}.`]}[k]();
   $('pop').innerHTML=`<b>${esc(T[0])}</b><span class="dim">${esc(T[1])}</span><button aria-label="Close" id="px">×</button>`;$('pop').hidden=false;$('px').onclick=close;
+  if(k=='fire'){openSite=o.k;if(tab=='cams')render();else setTab('cams');$('lookouts')?.scrollIntoView({block:'start'})}
   if(k=='cam'&&o.s=='up'){openCam=o.id;if(tab=='cams')render();else setTab('cams')}
   draw()}
 function close(){sel=null;$('pop').hidden=true;draw()}
@@ -197,15 +205,30 @@ function setTab(t){tab=t;mem.set('tab',t);render();$('view').scrollTop=0}
 const range=()=>`<div class="pick">${[1,3,7].map(d=>`<button data-days="${d}" aria-pressed="${d==days}">${d==1?'Last day':d+' days'}</button>`).join('')}</div>`;
 const lag=()=>`The city posts calls late. Newest one: ${fmt(D.newest,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.${Date.now()-Date.parse(D.at)>864e5?' The updater has not run since '+when(D.at)+'.':''}`;
 const camSrc=c=>c.i+'?t='+Math.floor(Date.now()/6e4);
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago'};
+function fires(){
+  if(!D.fire)return`<h2 id="lookouts">${D.fireOk===false?'Wildfire cams are not answering':'Checking wildfire cams'}</h2>`;
+  const S=SITES(),u=S.filter(x=>x.up).length,o=S.find(x=>x.k==openSite);
+  return`<h2 id="lookouts">${u} of ${S.length} wildfire lookouts are up</h2><p class="dim">Mountaintop cameras, west to east. Tap one for its latest pictures.</p>
+  ${o?`<div class="wall">${o.cams.map(x=>`<figure class="cam look"><img src="https://cameras.alertcalifornia.org/public-camera-data/${esc(x.id)}/latest-frame.jpg?t=${Math.floor(Date.now()/6e4)}" alt="Latest picture from ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">${ago(x.ts)}</small></span></figure>`).join('')}</div>`:''}
+  <div class="road">${S.map(x=>`<button data-site="${esc(x.k)}" aria-pressed="${x.k==openSite}"><span class="sq fire ${x.up?'up':''}"></span>${esc(x.n)}<em>${x.up?'Up':'No recent picture'}</em></button>`).join('')}</div>
+  <p class="dim" style="margin-top:14px;font-size:14px">Pictures: <a style="color:inherit" href="https://cameras.alertcalifornia.org">ALERTCalifornia | UC San Diego</a></p>`}
+const whoPick=()=>`<div class="pick">${[['sm','Santa Monica'],['mb','Malibu']].map(([k,n])=>`<button data-who="${k}" aria-pressed="${k==who}">${n}</button>`).join('')}</div>`;
+const lateS=()=>`Sheriff's reports from the last 60 days, posted weekly. The newest is ${Math.max(0,Math.floor((Date.now()-D.sherNew)/864e5))} days old. Domestic, child, sex and family cases are left out.`;
+const search=()=>`<input id="q" type="search" aria-label="Search" placeholder="Search a street or type" value="${esc(q)}">`;
 const V={
  cams(){const c=D.cams,u=c.filter(x=>x.s=='up'),sort=a=>a.sort((x,y)=>x.lo-y.lo);
   const row=x=>`<button data-cam="${x.id}"><span class="sq ${x.s=='up'?'up':''}"></span>${esc(x.n)}<em>${x.s=='down'&&D.camsOk==null?'Checking':{up:'Live',down:'No picture',off:'Construction'}[x.s]}</em></button>`;
   const o=u.find(x=>x.id==openCam);if(o)u.unshift(...u.splice(u.indexOf(o),1));
-  return `<h2>${D.camsOk==null?'Checking '+c.length+' cameras':u.length+' of '+c.length+' cameras are up'}</h2><p class="dim">Caltrans highway cameras, west to east. Dark ones light up here when Caltrans turns them back on.</p>
+  return `<h2>${D.camsOk==null?'Checking '+c.length+' cameras':u.length+' of '+c.length+' highway cameras are up'}</h2><p class="dim">Caltrans highway cameras, west to east. Dark ones light up here when Caltrans turns them back on.</p>
   <div class="wall">${u.map(x=>`<button class="cam" data-play="${x.id}"><img src="${esc(camSrc(x))}" alt="Camera view at ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">Tap for video</small></span></button>`).join('')}</div>
-  <h2>PCH</h2><div class="road">${sort(c.filter(x=>x.r=='SR-1')).map(row).join('')}</div><h2>I-10</h2><div class="road">${sort(c.filter(x=>x.r!='SR-1')).map(row).join('')}</div>`},
- calls(){const c=calls(),n=c.filter(x=>x.la==null).length;
-  return `<h2>${c.length} Santa Monica police calls</h2><p class="dim">${lag()}</p>${range()}<input id="q" type="search" aria-label="Search calls" placeholder="Search a street or call type" value="${esc(q)}">
+  <h2>PCH</h2><div class="road">${sort(c.filter(x=>x.r=='SR-1')).map(row).join('')}</div><h2>I-10</h2><div class="road">${sort(c.filter(x=>x.r!='SR-1')).map(row).join('')}</div>${fires()}`},
+ calls(){
+  if(who=='mb'){const c=sher();if(!D.sher)return whoPick()+`<h2>${D.sherOk===false?"Sheriff's reports are not loading":"Loading Sheriff's reports"}</h2>`;
+   return `${whoPick()}<h2>${c.length} reports around Malibu</h2><p class="dim" style="margin-bottom:12px">${lateS()}</p>${search()}
+  <div class="feed">${c.slice(0,shown).map(x=>`<button data-sher="${x.id}"><b>${esc(x.nm)}</b><small>${x.day}</small><small>${esc(x.a)}</small></button>`).join('')||'<p style="padding:20px 0">No reports match that.</p>'}</div>${c.length>shown?'<button id="more" style="width:100%">Show more</button>':''}`}
+  const c=calls();
+  return `${whoPick()}<h2>${c.length} Santa Monica police calls</h2><p class="dim">${lag()}</p>${range()}<input id="q" type="search" aria-label="Search calls" placeholder="Search a street or call type" value="${esc(q)}">
   <div class="feed">${c.slice(0,shown).map(x=>`<button data-call="${esc(x.id)}"><b>${esc(x.nm)}</b><small>${when(x.t)}</small><small>${esc(x.a)}${x.la==null?' (not on map)':''}</small></button>`).join('')||'<p style="padding:20px 0">No calls match that.</p>'}</div>${c.length>shown?'<button id="more" style="width:100%">Show more</button>':''}`},
  sky(){const s=D,x=s.wx||{},sea=s.sea,nx=(s.tide||[]).map(t=>({...t,ms:Date.parse(t.t.replace(' ','T')+'Z')})).find(t=>t.ms>Date.now());
   const big=(v,u,l)=>`<div><b>${v}${u?` <small>${u}</small>`:''}</b><span class="dim">${l}</span></div>`,c=[];
@@ -219,14 +242,14 @@ const V={
   <h2>${s.chpOk==null?'Checking CHP':!s.chpOk?'CHP feed is not answering':s.chp.length?n(s.chp.length,'CHP incident','CHP incidents'):'No CHP incidents nearby'}</h2><div class="feed">${s.chp.map((e,i)=>row(e.k,e.tm.replace(/^\w+ +\d+ \d{4} +/,'').replace(/(\d)([AP]M)/,'$1 $2'),e.a,`data-chp="${i}"`)).join('')}</div>
   <h2>${s.airOk==null?'Checking aircraft':!s.airOk?'Aircraft feed is not answering':s.air.length?n(s.air.length,'aircraft','aircraft')+' over the coast':'Nothing overhead right now'}</h2><div class="feed">${s.air.map((a,i)=>row(a.f||'Aircraft',a.alt.toLocaleString()+' ft',(a.t?a.t+', ':'')+'heading '+compass(a.tr),`data-air="${i}"`)).join('')}</div>
   <h2>${!s.quakes?'Quakes not loaded':s.quakes.length?n(s.quakes.length,'quake','quakes')+' in the last day':'No quakes in the last day'}</h2><div class="feed">${(s.quakes||[]).map(e=>row('Magnitude '+e.m.toFixed(1),when(e.t),e.p)).join('')}</div>
-  <p class="dim" style="margin-top:22px;font-size:14px">Aircraft from <a style="color:inherit" href="https://adsb.fi">adsb.fi</a>. Ocean from <a style="color:inherit" href="https://open-meteo.com">Open-Meteo</a> and NOAA, weather from the NWS, quakes from the USGS. Not for emergencies; call 911.</p>`},
- stats(){const c=calls(),H=Array(24).fill(0),T={};
+  <p class="dim" style="margin-top:22px;font-size:14px">Aircraft from <a style="color:inherit" href="https://adsb.fi">adsb.fi</a>. Ocean from <a style="color:inherit" href="https://open-meteo.com">Open-Meteo</a> and NOAA, weather from the NWS, quakes from the USGS. Malibu reports from the LA County Sheriff. Not for emergencies; call 911.</p>`},
+ stats(){const mb=who=='mb',c=mb?sher():calls(),H=Array(24).fill(0),T={};
   for(const x of c){H[x.hr]++;T[x.nm]=(T[x.nm]||0)+1}
   const mx=Math.max(1,...H),hh=n=>(n%12||12)+(n<12?' AM':' PM'),top=Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  if(!c.length)return range()+'<p>No calls match your search.</p>';
-  return `<h2>Calls peak around ${H.map((n,i)=>n==mx?hh(i):0).filter(Boolean).slice(0,2).join(' and ')}</h2><p class="dim">Santa Monica police calls by hour of day</p>${range()}
-  <div class="hrs">${H.map((n,i)=>`<i class="${n==mx?'hi':''}" style="height:${n/mx*100}%" title="${hh(i)}: ${n} calls"></i>`).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
-  <h2>${esc(top[0][0])} tops the list</h2>${top.map(([k,n])=>`<div class="hb"><span>${esc(k)}</span><i style="width:${n/top[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="dim" style="margin-top:18px">${lag()}</p>`}
+  if(!c.length)return whoPick()+(mb?'':range())+`<p>${mb&&!D.sher?"Sheriff's reports are not loaded.":'Nothing matches your search.'}</p>`;
+  return `${whoPick()}<h2>${mb?'Reports':'Calls'} peak around ${H.map((n,i)=>n==mx?hh(i):0).filter(Boolean).slice(0,2).join(' and ')}</h2><p class="dim">${mb?"Malibu area Sheriff's reports by hour of day":"Santa Monica police calls by hour of day"}</p>${mb?"":range()}
+  <div class="hrs${mb?" mb":""}">${H.map((n,i)=>`<i class="${n==mx?'hi':''}" style="height:${n/mx*100}%" title="${hh(i)}: ${n}"></i>`).join('')}</div><div class="ax"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>11 PM</span></div>
+  <h2>${esc(top[0][0])} tops the list</h2>${top.map(([k,n])=>`<div class="hb${mb?" mb":""}"><span>${esc(k)}</span><i style="width:${n/top[0][1]*100}%"></i><span>${n}</span></div>`).join('')}<p class="dim" style="margin-top:18px">${mb?lateS():lag()}</p>`}
 };
 function render(){
   $('tabs').innerHTML=Object.entries(TABS).map(([k,n])=>`<button role="tab" data-tab="${k}" aria-selected="${k==tab}">${n}</button>`).join('');
@@ -237,6 +260,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.tab)setTab(d.tab);
   else if(d.lay){on[d.lay]=!on[d.lay];mem.set('on',on);render()}
   else if(d.jump)fit(...JUMP[d.jump]);
+  else if(d.who){who=d.who;mem.set('who',who);shown=40;render()}
+  else if(d.site){const o=SITES().find(x=>x.k==d.site);pick('fire',o,true)}
+  else if(d.sher){pick('sher',D.sher.find(x=>x.id==d.sher),true)}
   else if(d.days){days=+d.days;mem.set('days',days);shown=40;render()}
   else if(d.cam)pick('cam',D.cams.find(c=>c.id==d.cam),true);
   else if(d.play)play(b,D.cams.find(c=>c.id==d.play));
@@ -272,6 +298,16 @@ async function planes(){try{const j=await relay('air'),lag=(Date.now()-j.at)/100
 /* between fixes, move each plane along its last heading and speed */
 function glide(sec){for(const a of D.air){const m=a.gs*sec/3600/60,t=a.tr*Math.PI/180;a.la+=m*Math.cos(t);a.lo+=m*Math.sin(t)/K}}
 async function chp(){try{D.chp=(await relay('chp')).data;D.chpOk=true}catch{D.chp=[];D.chpOk=false}draw()}
+async function fire(){try{D.fire=(await relay('fire')).data;D.fireOk=true}catch{D.fireOk=false}draw()}
+/* Sheriff's reports: only the types listed here are ever requested, never domestic, child, sex or family cases */
+const SH={'LARCENY THEFT':'Theft','BURGLARY':'Burglary','GRAND THEFT AUTO':'Stolen vehicle','ROBBERY':'Robbery','VANDALISM':'Vandalism','ARSON':'Arson','AGGRAVATED ASSAULT':'Aggravated assault','NON-AGGRAVATED ASSAULTS':'Assault','DRUNK DRIVING VEHICLE / BOAT':'DUI','VEHICLE / BOATING LAWS':'Vehicle violation','WEAPON LAWS':'Weapons violation'};
+async function sheriff(){try{
+  const from=new Date(Date.now()-60*864e5).toISOString().slice(0,10),p=new URLSearchParams({f:'json',where:`UNIT_NAME LIKE 'MALIBU%' AND INCIDENT_DATE >= DATE '${from}' AND CATEGORY IN (${Object.keys(SH).map(k=>`'${k}'`).join(',')}) AND UPPER(STAT_DESC) NOT LIKE '%DOMESTIC%' AND UPPER(STAT_DESC) NOT LIKE '%CHILD%'`,
+    outFields:'OBJECTID,INCIDENT_DATE,CATEGORY,STAT_DESC,STREET',geometry:'-119.04,33.95,-118.39,34.2',geometryType:'esriGeometryEnvelope',inSR:4326,outSR:4326,resultRecordCount:2000,orderByFields:'INCIDENT_DATE DESC'});
+  const j=await get('https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/PART_I_AND_II_CRIMES-YTD/FeatureServer/0/query?'+p,20000);if(!j.features)throw 0;
+  /* the county stores local time as if it were UTC */
+  D.sher=j.features.filter(f=>f.geometry).map(f=>{const a=f.attributes,t=new Date(a.INCIDENT_DATE),h=/HIT AND RUN/i.test(a.STAT_DESC);return{id:a.OBJECTID,ms:+t,hr:t.getUTCHours(),day:t.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}),nm:h?'Hit and run':SH[a.CATEGORY],det:low(a.STAT_DESC.replace(/\s+/g,' ')),a:(a.STREET||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()),la:f.geometry.y,lo:f.geometry.x}});
+  D.sherNew=Math.max(...D.sher.map(x=>x.ms));D.sherOk=D.sher.length>0;if(!D.sher.length)D.sher=null}catch{D.sherOk=false}draw()}
 async function camCheck(){try{const u=new Set((await relay('cams')).data);for(const c of D.cams)c.s=u.has(c.id)?'up':c.s=='up'?'down':c.s;D.camsOk=true}catch{if(D.camsOk==null)D.camsOk=false}draw()}
 async function saved(){const[a,b]=await Promise.all([get('data/calls.json?t='+Date.now(),30000),get('data/cams.json?t='+Date.now(),30000)]);return{at:a.at,calls:a.calls,cams:b.cams}}
 function tick(){$('clock').textContent=fmt(Date.now(),{hour:'numeric',minute:'2-digit'})}
@@ -284,11 +320,11 @@ const redo=()=>{if(calm()){const v=$('view'),y=v.scrollTop;render();v.scrollTop=
   try{const[g,d]=await Promise.all([get('data/geo.json',30000),saved()]);G=g;D={...d,air:[],chp:[]}}catch{$('mode').textContent='Could not load the map data. Reload to try again.';return}
   buildMap();prep();fit(...JUMP['Whole coast']);render();document.fonts?.ready.then(draw);
   const status=ok=>{const any=ok||D.airOk||D.chpOk||D.camsOk;$('mode').innerHTML=any?'<b>Live</b>':'Offline. Showing saved calls.'};
-  const slow=async()=>{let ok=false;await Promise.all([pull().then(v=>{ok=v;status(v);redo()}),chp().then(redo),camCheck().then(redo)]);status(ok);redo()};
+  const slow=async()=>{let ok=false;await Promise.all([pull().then(v=>{ok=v;status(v);redo()}),chp().then(redo),fire().then(redo),camCheck().then(redo)]);status(ok);redo()};
   let last=performance.now();
   setInterval(()=>{const n=performance.now(),s=(n-last)/1000;last=n;if(document.hidden||!D.air.length||s>30)return;glide(s);if(on.air)draw()},200);
   const airLoop=()=>planes().then(()=>{if(tab=='sky')redo()});
-  slow();airLoop();
+  slow();airLoop();sheriff().then(redo);setInterval(()=>{if(!document.hidden)sheriff().then(redo)},36e5);
   setInterval(()=>{if(!document.hidden)airLoop()},15000);
   setInterval(()=>{if(!document.hidden)slow()},120000);
   setInterval(async()=>{if(document.hidden)return;try{const d=await saved(),was=new Map(D.cams.map(c=>[c.id,c.s]));for(const c of d.cams)if(was.get(c.id)=='up')c.s='up';Object.assign(D,d);prep();redo()}catch{}},6e5);
