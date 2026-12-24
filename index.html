@@ -30,9 +30,10 @@ h1,h2,p,ul{margin:0;padding:0}ul{list-style:none}
 header{display:flex;align-items:center;gap:4px 18px;flex-wrap:wrap;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 h1{font-size:21px;font-weight:800;line-height:1.1}
 #mode{font-size:14px;color:var(--dim)}#mode b{color:var(--ink);font-weight:600}
+#wallBtn{min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-weight:600}
 #clock{margin-left:auto;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
 </style>
-<header><h1>City Pulse</h1><span id="clock"></span><span id="mode">Connecting…</span></header>
+<header><h1>City Pulse</h1><button id="wallBtn">Wall</button><span id="clock"></span><span id="mode">Connecting…</span></header>
 
 <style>
 #mapbox{position:relative;overflow:hidden;background:var(--sea)}
@@ -56,8 +57,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 <style>
 #panel{display:flex;flex-direction:column;background:var(--panel);border-top:1px solid var(--line)}
 @media(min-width:900px){#panel{border-top:0;border-left:1px solid var(--line)}}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line);flex:none}
-#tabs button{font-size:15px;font-weight:600;color:var(--dim);border-bottom:3px solid transparent}
+#tabs{display:grid;grid-template-columns:repeat(5,auto);border-bottom:1px solid var(--line);flex:none}
+#tabs button{padding:0 4px;font-size:15px;font-weight:600;color:var(--dim);border-bottom:3px solid transparent}
 #tabs [aria-selected=true]{color:var(--ink);border-color:var(--ink)}
 #view{overflow-y:auto;flex:1;padding:16px 16px 32px}
 h2{font-size:20px;font-weight:800;line-height:1.2;margin-bottom:4px}
@@ -84,11 +85,26 @@ h2:not(:first-child){margin-top:26px}
 .ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:4px}
 .hb{display:grid;grid-template-columns:minmax(0,150px) 1fr 34px;align-items:center;gap:10px;font-size:15px;margin-top:9px}
 .hb i{height:16px;background:var(--call);border-radius:2px;display:block}.hb span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.brief{margin-top:12px}.brief button{display:grid;grid-template-columns:12px 1fr;gap:0 12px;width:100%;padding:11px 0;text-align:left;border-bottom:1px solid var(--line)}
+.brief i{width:10px;height:10px;border-radius:50%;margin-top:7px;background:#4f7d6e}.brief .warn i{background:var(--chp)}.brief .bad i{background:#ff5140}.brief .na i{background:none;border:2px solid #5b7478}
+.brief b{font-weight:600}.brief small{grid-column:2;color:var(--dim)}
+.sign{margin:10px 0 0;padding:14px;background:#050a0b;border:2px solid #33474b;border-radius:6px;color:#ffc14d;font:600 18px/1.35 ui-monospace,Menlo,monospace;text-align:center}
+.alarm{margin:-16px -16px 18px;padding:16px;background:#a8261a;color:#fff}.alarm h2{margin:0}
+.lapse{margin:12px 0;border-radius:8px;overflow:hidden;background:#1b3035}.lapse img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+.lapse div{display:flex;align-items:center;gap:10px;padding:4px 12px}.lapse input{flex:1;height:44px;accent-color:#c9ec6b}.lapse small{width:74px;text-align:right}
+.btn{width:100%;border:1px solid var(--line);border-radius:8px;font-weight:600;font-size:15px}
+#wall{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#000}#wall[hidden]{display:none}
+#grid{display:grid;gap:3px;min-height:0}#grid figure{display:grid;grid-template-rows:minmax(0,1fr) auto;margin:0;background:#070d0f;overflow:hidden}
+#grid img{width:100%;height:100%;object-fit:contain}
+#grid figcaption{grid-row:2;padding:3px 10px;background:#0f1d21;font-size:14px;font-weight:600}
+#wallbar{display:flex;align-items:center;gap:8px;padding:6px max(12px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px));background:var(--panel)}
+#ticker{font-size:15px;line-height:1.3}#wallbar button{flex:none;padding:0 14px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}
 </style>
 <section id="panel">
   <div id="tabs" role="tablist"></div>
   <div id="view"></div>
 </section>
+<div id="wall" role="dialog" aria-label="Camera wall" hidden><div id="grid"></div><div id="wallbar"><div style="flex:1"><div id="ticker"></div><small class="dim" style="font-size:13px">Lookouts: ALERTCalifornia | UC San Diego. Roads: Caltrans</small></div><button id="wallPause">Pause</button><button id="wallClose">Close</button></div></div>
 
 <script>
 {
@@ -97,9 +113,9 @@ const RELAY='https://xthugqvchaibpynitfnb.supabase.co/functions/v1/city-pulse-re
 const $=i=>document.getElementById(i),TZ='America/Los_Angeles';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('cp2:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cp2:'+k,JSON.stringify(v))}catch{}}};
-const LAY={cams:['Cameras','#7fe0ee'],calls:['SM police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['CHP','#ff9a56'],sher:['Sheriff','#8fa8ff'],fire:['Wildfire cams','#c9ec6b']};
-const on={cams:true,calls:true,heat:false,air:true,chp:true,sher:true,fire:true,...mem.get('on',{})};
-let who=mem.get('who','sm'),openSite=null,tab=mem.get('tab','cams'),days=mem.get('days',3),q='',D=null,G=null,sel=null,openCam=null,shown=40;
+const LAY={cams:['Cameras','#7fe0ee'],calls:['SM police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['Roads','#ff9a56'],pow:['Outages','#ffd84d'],sher:['Sheriff','#8fa8ff'],fire:['Wildfire cams','#c9ec6b']};
+const on={cams:true,calls:true,heat:false,air:true,chp:true,pow:true,sher:true,fire:true,...mem.get('on',{})};
+let who=mem.get('who','sm'),openSite=null,tab=mem.get('tab2','now'),lapse=null,days=mem.get('days',3),q='',D=null,G=null,sel=null,openCam=null,shown=40;
 
 /* ---------- names ---------- */
 const CODE={211:'Robbery',240:'Assault',242:'Battery',245:'Assault with weapon',415:'Disturbance',459:'Burglary',484:'Theft',487:'Grand theft',488:'Petty theft',594:'Vandalism',602:'Trespassing',647:'Disorderly conduct',5150:'Mental health hold',10851:'Stolen vehicle',20001:'Hit and run, injury',20002:'Hit and run',23152:'DUI'};
@@ -161,6 +177,10 @@ function paint(){
     if(on.calls){cx.fillStyle='#ff5c9a';for(const c of cs){if(c.la==null)continue;const[x,y]=at(c.la,c.lo);cx.globalAlpha=on.heat?.45:.7;cx.beginPath();cx.arc(x,y,ZW()<.12?4.5:2.6,0,7);cx.fill()}cx.globalAlpha=1}
     if(on.sher){cx.fillStyle='#8fa8ff';for(const c of ss){const[x,y]=at(c.la,c.lo);cx.globalAlpha=.8;cx.beginPath();cx.arc(x,y,ZW()<.15?4.5:3,0,7);cx.fill()}cx.globalAlpha=1}
     if(on.fire)for(const f of SITES()){const[x,y]=at(f.la,f.lo),k=ZW()<.15?9:7;cx.beginPath();cx.moveTo(x,y-k);cx.lineTo(x+k,y);cx.lineTo(x,y+k);cx.lineTo(x-k,y);cx.closePath();cx.fillStyle=f.up?'#c9ec6b':'#15262a';cx.fill();cx.lineWidth=1.6;cx.strokeStyle=f.up?'#0c181b':'#8a9a5c';cx.stroke()}
+    for(const f of firesNear()){const[x,y]=at(f.la,f.lo);cx.fillStyle='#ff5140';cx.beginPath();cx.moveTo(x,y-14);cx.bezierCurveTo(x+13,y-2,x+9,y+10,x,y+10);cx.bezierCurveTo(x-9,y+10,x-13,y-2,x,y-14);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.stroke()}
+    for(const g of D.perims||[]){cx.beginPath();for(const l of g)l.forEach((p,i)=>{const[x,y]=at(p[1],p[0]);i?cx.lineTo(x,y):cx.moveTo(x,y)});cx.fillStyle='#ff514044';cx.fill('evenodd');cx.strokeStyle='#ff5140';cx.lineWidth=2;cx.stroke()}
+    if(on.pow)for(const o of D.pow||[]){const[x,y]=at(o.la,o.lo);cx.fillStyle='#ffd84d';cx.beginPath();cx.moveTo(x+3,y-10);cx.lineTo(x-6,y+2);cx.lineTo(x-1,y+2);cx.lineTo(x-3,y+10);cx.lineTo(x+6,y-2);cx.lineTo(x+1,y-2);cx.closePath();cx.fill();cx.strokeStyle='#0c181b';cx.lineWidth=1;cx.stroke()}
+    if(on.chp)for(const c of D.road?.active||[]){const[a,b]=at(c.la,c.lo),[x,y]=at(c.la2,c.lo2);cx.strokeStyle='#ff9a56';cx.lineWidth=6;cx.lineCap='round';cx.beginPath();cx.moveTo(a,b);cx.lineTo(x,y);cx.stroke();cx.lineCap='butt'}
     if(on.chp)for(const c of D.chp){const[x,y]=at(c.la,c.lo);cx.fillStyle='#ff9a56';cx.beginPath();cx.moveTo(x,y-9);cx.lineTo(x+9,y+7);cx.lineTo(x-9,y+7);cx.fill()}
     if(on.cams){const s=ZW()<.15?13:8;
       for(const c of [...D.cams].sort((a,b)=>(a.s=='up')-(b.s=='up'))){const[x,y]=at(c.la,c.lo),u=c.s=='up',k=u?s+4:s;
@@ -186,13 +206,14 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 function hit(x,y){if(!D)return;let b=null,bd=24;const t=(k,o,adv)=>{if(o.la==null)return;const[a,c]=at(o.la,o.lo),d=Math.hypot(a-x,c-y)-adv;if(d<bd){bd=d;b=[k,o]}};
   if(on.air)D.air.forEach(o=>t('air',o,6));if(on.chp)D.chp.forEach(o=>t('chp',o,5));
-  if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.fire)SITES().forEach(o=>t('fire',o,4));if(on.calls)calls().forEach(o=>t('call',o,0));if(on.sher)sher().forEach(o=>t('sher',o,0));
+  if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.fire)SITES().forEach(o=>t('fire',o,4));firesNear().forEach(o=>t('burn',o,8));if(on.pow)(D.pow||[]).forEach(o=>t('pow',o,4));if(on.chp)(D.road?.active||[]).forEach(o=>t('road',o,4));if(on.calls)calls().forEach(o=>t('call',o,0));if(on.sher)sher().forEach(o=>t('sher',o,0));
   b?pick(b[0],b[1]):close()}
 const CS={up:'Sending a picture',down:'No picture right now',off:'Down for construction'};
 function pick(k,o,go){sel=o;
   if(go&&o.la!=null){cam.x=px(o.lo);cam.y=py(o.la);cam.z=Math.max(cam.z,w/(.05*K*1e5))}
   const T={cam:()=>[o.n,`${o.r=='SR-1'?'PCH':'I-10'} camera ${o.id}. ${CS[o.s]}.`],call:()=>[o.nm,`${o.a}. ${when(o.t)}.${o.o?' '+low(o.o)+'.':''}`],
-    air:()=>[o.f||'Aircraft',`${o.t||'Unknown type'} at ${Number(o.alt).toLocaleString()} ft, ${Math.round(o.gs*1.151)} mph, heading ${compass(o.tr)}.`],chp:()=>[o.k,`${o.a}. ${o.tm||''}`],sher:()=>[o.nm,`${o.a}. ${o.day}. ${o.det}.`],fire:()=>[o.n,`Wildfire lookout, ${o.cams.length} cameras. ${o.up?'Sending pictures':'No recent picture'}.`]}[k]();
+    air:()=>[o.f||'Aircraft',`${o.t||'Unknown type'} at ${Number(o.alt).toLocaleString()} ft, ${Math.round(o.gs*1.151)} mph, heading ${compass(o.tr)}.`],chp:()=>[o.k,`${o.a}. ${o.tm||''}`],sher:()=>[o.nm,`${o.a}. ${o.day}. ${o.det}.`],burn:()=>['Fire reported: '+o.n,`${o.ac?o.ac+' acres. ':'Size not reported. '}Started ${when(o.t)}.`],pow:()=>[`${o.c.toLocaleString()} without power`,`${o.why}. Since ${when(o.t)}. ${o.back?'Expected back '+when(o.back):'No restore time yet'}.`],road:()=>[roadName(o.r)+' lane work',closeText(o)],
+    fire:()=>[o.n,`Wildfire lookout, ${o.cams.length} cameras. ${o.up?'Sending pictures':'No recent picture'}.`]}[k]();
   $('pop').innerHTML=`<b>${esc(T[0])}</b><span class="dim">${esc(T[1])}</span><button aria-label="Close" id="px">×</button>`;$('pop').hidden=false;$('px').onclick=close;
   if(k=='fire'){openSite=o.k;if(tab=='cams')render();else setTab('cams');$('lookouts')?.scrollIntoView({block:'start'})}
   if(k=='cam'&&o.s=='up'){openCam=o.id;if(tab=='cams')render();else setTab('cams')}
@@ -200,23 +221,54 @@ function pick(k,o,go){sel=o;
 function close(){sel=null;$('pop').hidden=true;draw()}
 
 /* ---------- panel ---------- */
-const TABS={cams:'Cameras',calls:'Calls',sky:'Sky, sea',stats:'Patterns'};
-function setTab(t){tab=t;mem.set('tab',t);render();$('view').scrollTop=0}
+const TABS={now:'Now',cams:'Cameras',calls:'Calls',sky:'Sky, sea',stats:'Patterns'};
+function setTab(t){tab=t;mem.set('tab2',t);stopLapse();render();$('view').scrollTop=0}
 const range=()=>`<div class="pick">${[1,3,7].map(d=>`<button data-days="${d}" aria-pressed="${d==days}">${d==1?'Last day':d+' days'}</button>`).join('')}</div>`;
 const lag=()=>`The city posts calls late. Newest one: ${fmt(D.newest,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.${Date.now()-Date.parse(D.at)>864e5?' The updater has not run since '+when(D.at)+'.':''}`;
 const camSrc=c=>c.i+'?t='+Math.floor(Date.now()/6e4);
 const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<2880?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago'};
+const lookSrc=id=>`https://cameras.alertcalifornia.org/public-camera-data/${esc(id)}/latest-frame.jpg?t=${Math.floor(Date.now()/12e4)}`;
 function fires(){
   if(!D.fire)return`<h2 id="lookouts">${D.fireOk===false?'Wildfire cams are not answering':'Checking wildfire cams'}</h2>`;
   const S=SITES(),u=S.filter(x=>x.up).length,o=S.find(x=>x.k==openSite);
   return`<h2 id="lookouts">${u} of ${S.length} wildfire lookouts are up</h2><p class="dim">Mountaintop cameras, west to east. Tap one for its latest pictures.</p>
-  ${o?`<div class="wall">${o.cams.map(x=>`<figure class="cam look"><img src="https://cameras.alertcalifornia.org/public-camera-data/${esc(x.id)}/latest-frame.jpg?t=${Math.floor(Date.now()/6e4)}" alt="Latest picture from ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">${ago(x.ts)}</small></span></figure>`).join('')}</div>`:''}
+  ${o?`<div class="wall">${o.cams.map(x=>`<figure class="cam look"><img src="https://cameras.alertcalifornia.org/public-camera-data/${esc(x.id)}/latest-frame.jpg?t=${Math.floor(Date.now()/6e4)}" alt="Latest picture from ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">${ago(x.ts)}</small></span></figure>`).join('')}</div><div id="lapse"><button class="btn" data-lapse="${esc(o.k)}">Play the last 24 hours</button></div>`:''}
   <div class="road">${S.map(x=>`<button data-site="${esc(x.k)}" aria-pressed="${x.k==openSite}"><span class="sq fire ${x.up?'up':''}"></span>${esc(x.n)}<em>${x.up?'Up':'No recent picture'}</em></button>`).join('')}</div>
   <p class="dim" style="margin-top:14px;font-size:14px">Pictures: <a style="color:inherit" href="https://cameras.alertcalifornia.org">ALERTCalifornia | UC San Diego</a></p>`}
 const whoPick=()=>`<div class="pick">${[['sm','Santa Monica'],['mb','Malibu']].map(([k,n])=>`<button data-who="${k}" aria-pressed="${k==who}">${n}</button>`).join('')}</div>`;
 const lateS=()=>`Sheriff's reports from the last 60 days, posted weekly. The newest is ${Math.max(0,Math.floor((Date.now()-D.sherNew)/864e5))} days old. Domestic, child, sex and family cases are left out.`;
 const search=()=>`<input id="q" type="search" aria-label="Search" placeholder="Search a street or type" value="${esc(q)}">`;
+const roadName=r=>({'SR-1':'PCH','SR-27':'Topanga Canyon','SR-23':'Decker Canyon / SR-23'}[r]||r);
+const closeText=o=>`${o.work}, ${o.a} to ${o.b}, ${o.dir.toLowerCase()}bound. ${o.e?'Until '+when(o.e):'No end time given'}.`;
+const HELI=/^(AS50|AS55|AS65|EC\w\w|B06|B06T|B407|B412|B429|B505|R22|R44|R66|H60|S70|S76|A109|A119|A139|H125|H500|MD52|MD60|UH1)$/;
+const pchSigns=()=>(D.road?.signs||[]).filter(s=>/\bPCH\b|MALIBU|TOPANGA|\b(SR|RTE|ROUTE|HWY)[ -]?(1|27)\b/i.test(s.text.join(' ')));
+const milesTo=(la,lo)=>Math.min(...[[34.01,-118.49],[34.04,-118.55],[34.04,-118.68],[34.02,-118.8],[34.05,-118.94],[34.09,-118.6]].map(p=>Math.hypot((la-p[0])*69,(lo-p[1])*57.2)));
+/* fire mode: an active wildfire within 8 miles of the coast that started in the last day, or a big uncontained one */
+const firesNear=()=>D?(D.fires||[]).filter(f=>f.mi<8&&(Date.now()-f.t<864e5||(f.ac>10&&(f.pc||0)<100&&Date.now()-f.t<30*864e5))):[];
+const cap=t=>t.toLowerCase().replace(/(^|[ -])[a-z]/g,c=>c.toUpperCase()).replace(/\bPch\b/g,'PCH').replace(/\bCyn\b/g,'Canyon');
+function brief(){
+  const o=[],add=(s,t,d,go)=>o.push({s,t,d,go}),pl=(n,a,b)=>n+' '+(n==1?a:b),f=firesNear(),R=D.road,sg=pchSigns(),ac=(R?.active||[]).filter(x=>x.r=='SR-1');
+  if(f.length)add('bad',pl(f.length,'fire','fires')+' reported near the coast',f[0].n+', about '+Math.round(f[0].mi)+' miles from the coast road','fire');
+  if(D.roadOk===false)add('na','PCH status is not loading','','road');
+  else if(R)sg.length?add('warn','PCH: '+cap(sg[0].text.join(', ').replace(/^PCH /,'')),'From the highway sign on '+sg[0].r+' at '+cap(sg[0].n),'road'):ac.length?add('warn','PCH has lane work now',closeText(ac[0]),'road'):add('ok','No PCH closures reported',(R.next||[]).some(x=>x.r=='SR-1')?'Lane work is planned: '+fmt(R.next.find(x=>x.r=='SR-1').s,{weekday:'short',month:'short',day:'numeric'}):'','road');
+  if(D.chpOk)D.chp.length?add('warn',pl(D.chp.length,'CHP incident','CHP incidents'),D.chp.slice(0,2).map(c=>c.k+' at '+c.a).join('. '),'chp'):add('ok','No CHP incidents nearby','','chp');
+  if(D.alerts)D.alerts.length?add('warn',[...new Set(D.alerts)].join(', '),'National Weather Service','sky'):add('ok','No weather alerts','','sky');
+  if(D.pow){const n=D.pow.reduce((a,b)=>a+b.c,0);n?add(n>500?'warn':'ok',n.toLocaleString()+' customers without power',pl(D.pow.length,'outage','outages')+' in the map area','pow'):add('ok','No power outages reported','','pow')}
+  if(D.sea)add(D.sea.wave_height>1.8?'warn':'ok',`Waves ${(D.sea.wave_height*3.281).toFixed(1)} ft${D.wt?', water '+Math.round(D.wt.v)+'°':''}`,D.wx&&D.wx.w!=null?'Wind '+Math.round(D.wx.w*.6214)+' mph'+(D.wx.w&&D.wx.d!=null?' from '+compass(D.wx.d):''):'','sky');
+  if(D.aqi!=null)add(D.aqi>100?'warn':'ok','Air quality '+(D.aqi<=50?'good':D.aqi<=100?'moderate':'unhealthy'),'US index '+Math.round(D.aqi)+' in Malibu','sky');
+  if(D.airOk){const h=D.air.filter(a=>HELI.test(a.t)),l=h.filter(a=>a.alt<2000);add('ok',pl(D.air.length,'aircraft','aircraft')+' overhead',h.length?pl(h.length,'helicopter','helicopters')+(l.length?', '+l.length+' below 2,000 ft':''):'','sky')}
+  if(D.camsOk||D.fireOk)add('ok',pl(D.cams.filter(c=>c.s=='up').length,'highway camera','highway cameras')+(D.fire?' and '+SITES().filter(x=>x.up).length+' lookouts':'')+' up','','cams');
+  return o}
 const V={
+ now(){const b=brief(),bad=b.filter(x=>x.s=='bad'||x.s=='warn'),R=D.road,f=firesNear(),sg=pchSigns();
+  const near=f.length?SITES().filter(x=>x.up).map(x=>({...x,d:Math.hypot((x.la-f[0].la)*69,(x.lo-f[0].lo)*57.2)})).sort((a,b)=>a.d-b.d).slice(0,3):[];
+  return `${f.length?`<div class="alarm"><h2>${f[0].drill?'Drill: ':''}Fire reported near the coast</h2><p>${esc(f[0].n[0].toUpperCase()+f[0].n.slice(1))}, about ${Math.round(f[0].mi)} miles away. For evacuations go to <a style="color:inherit" href="https://protect.genasys.com">Genasys Protect</a> or call 911.</p></div><h2>Closest lookouts</h2><div class="wall">${near.map(x=>{const c=x.cams.reduce((a,b)=>b.ts>a.ts?b:a);return`<figure class="cam look"><img src="${lookSrc(c.id)}" alt="Latest picture from ${esc(c.n)}"><span>${esc(x.n)}<small class="dim">${x.d.toFixed(1)} mi from the fire</small></span></figure>`}).join('')}</div>`:''}
+  <h2>${!b.length?'Checking the coast':bad.length?bad.length+(bad.length==1?' thing':' things')+' to know right now':'All quiet on the coast'}</h2>
+  <div class="brief">${b.map(x=>`<button class="${x.s}" data-go="${x.go}"><i></i><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</button>`).join('')}</div>
+  <h2 id="roads">Roads</h2>${!R?`<p class="dim">${D.roadOk===false?'Caltrans road data is not answering.':'Loading road data.'}</p>`:`${sg.map(x=>`<div class="sign">${x.text.map(esc).join('<br>')}</div><p class="dim" style="font-size:14px;margin-top:4px">Sign on ${esc(x.r)} at ${esc(cap(x.n))}</p>`).join('')}
+  <div class="feed">${R.active.map(x=>`<button disabled style="cursor:default"><b>${roadName(x.r)}: lane work now</b><small></small><small>${esc(closeText(x))}</small></button>`).join('')}${[...new Map(R.next.map(x=>[x.r+x.s+[x.a,x.b].sort(),x])).values()].slice(0,8).map(x=>`<button disabled style="cursor:default"><b>${roadName(x.r)}: ${esc(x.work.toLowerCase())}</b><small>${fmt(x.s,{month:'short',day:'numeric'})}</small><small>Planned, ${esc(x.a)} to ${esc(x.b)}, ${fmt(x.s,{hour:'numeric'})} to ${x.e?fmt(x.e,{hour:'numeric'}):'open end'}</small></button>`).join('')}</div>${!sg.length&&!R.active.length&&!R.next.length?'<p class="dim">Nothing active or planned this week.</p>':''}`}
+  <h2 id="power">Power</h2>${!D.pow?'<p class="dim">Outage data not loaded.</p>':D.pow.length?`<div class="feed">${D.pow.map((o,i)=>`<button data-pow="${i}"><b>${o.c.toLocaleString()} without power</b><small>${esc(o.co)}</small><small>${esc(o.why)}. ${o.back?'Expected back '+when(o.back):'No restore time yet'}</small></button>`).join('')}</div>`:'<p class="dim">No outages in the map area.</p>'}
+  <p class="dim" style="margin-top:22px;font-size:14px">Roads from Caltrans, outages from the utilities via Cal OES, fires from the national interagency feed. All can lag. Not for emergencies; call 911.</p>`},
  cams(){const c=D.cams,u=c.filter(x=>x.s=='up'),sort=a=>a.sort((x,y)=>x.lo-y.lo);
   const row=x=>`<button data-cam="${x.id}"><span class="sq ${x.s=='up'?'up':''}"></span>${esc(x.n)}<em>${x.s=='down'&&D.camsOk==null?'Checking':{up:'Live',down:'No picture',off:'Construction'}[x.s]}</em></button>`;
   const o=u.find(x=>x.id==openCam);if(o)u.unshift(...u.splice(u.indexOf(o),1));
@@ -241,6 +293,7 @@ const V={
   return `<h2>${!s.alerts?'Weather alerts not loaded':s.alerts.length?esc([...new Set(s.alerts)].join(', ')):'No weather alerts for Malibu'}</h2><div class="sea">${c.join('')||'<p>Ocean and weather not loaded yet.</p>'}</div>
   <h2>${s.chpOk==null?'Checking CHP':!s.chpOk?'CHP feed is not answering':s.chp.length?n(s.chp.length,'CHP incident','CHP incidents'):'No CHP incidents nearby'}</h2><div class="feed">${s.chp.map((e,i)=>row(e.k,e.tm.replace(/^\w+ +\d+ \d{4} +/,'').replace(/(\d)([AP]M)/,'$1 $2'),e.a,`data-chp="${i}"`)).join('')}</div>
   <h2>${s.airOk==null?'Checking aircraft':!s.airOk?'Aircraft feed is not answering':s.air.length?n(s.air.length,'aircraft','aircraft')+' over the coast':'Nothing overhead right now'}</h2><div class="feed">${s.air.map((a,i)=>row(a.f||'Aircraft',a.alt.toLocaleString()+' ft',(a.t?a.t+', ':'')+'heading '+compass(a.tr),`data-air="${i}"`)).join('')}</div>
+  <h2>Ships in the bay</h2><p class="dim">No free ship feed covers this coast right now. <a style="color:var(--ink)" href="https://www.marinetraffic.com/en/ais/home/centerx:-118.62/centery:33.95/zoom:10">Open the live ship map</a></p>
   <h2>${!s.quakes?'Quakes not loaded':s.quakes.length?n(s.quakes.length,'quake','quakes')+' in the last day':'No quakes in the last day'}</h2><div class="feed">${(s.quakes||[]).map(e=>row('Magnitude '+e.m.toFixed(1),when(e.t),e.p)).join('')}</div>
   <p class="dim" style="margin-top:22px;font-size:14px">Aircraft from <a style="color:inherit" href="https://adsb.fi">adsb.fi</a>. Ocean from <a style="color:inherit" href="https://open-meteo.com">Open-Meteo</a> and NOAA, weather from the NWS, quakes from the USGS. Malibu reports from the LA County Sheriff. Not for emergencies; call 911.</p>`},
  stats(){const mb=who=='mb',c=mb?sher():calls(),H=Array(24).fill(0),T={};
@@ -260,6 +313,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(d.tab)setTab(d.tab);
   else if(d.lay){on[d.lay]=!on[d.lay];mem.set('on',on);render()}
   else if(d.jump)fit(...JUMP[d.jump]);
+  else if(d.go){const g=d.go;if(g=='road')$('roads').scrollIntoView();else if(g=='pow')$('power').scrollIntoView();else if(g=='fire'){const f=firesNear()[0];if(f)pick('burn',f,true)}else if(g=='chp'&&D.chp[0]){setTab('sky');pick('chp',D.chp[0],true)}else setTab(g=='chp'?'sky':g)}
+  else if(d.pow)pick('pow',D.pow[d.pow],true);
+  else if(d.lapse)playLapse(d.lapse);
   else if(d.who){who=d.who;mem.set('who',who);shown=40;render()}
   else if(d.site){const o=SITES().find(x=>x.k==d.site);pick('fire',o,true)}
   else if(d.sher){pick('sher',D.sher.find(x=>x.id==d.sher),true)}
@@ -271,6 +327,37 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.chp)pick('chp',D.chp[d.chp],true);
   else if(b.id=='more'){shown+=40;render()}});
 let qt;document.addEventListener('input',e=>{if(e.target.id!='q')return;clearTimeout(qt);const v=e.target.value;qt=setTimeout(()=>{q=v.trim().toLowerCase();shown=40;render();const i=$('q');i.value=v;i.focus();i.setSelectionRange(v.length,v.length)},200)});
+
+/* ---------- time-lapse: pictures stay on ALERTCalifornia's servers, only links are saved ---------- */
+function stopLapse(){if(lapse){clearInterval(lapse.t);lapse=null}}
+async function playLapse(site){
+  stopLapse();const me=lapse={t:0},box=$('lapse');box.innerHTML='<p class="dim">Loading pictures.</p>';
+  let all;try{all=(await relay('lapse&site='+site)).data}catch{box.innerHTML='<p class="dim">The time-lapse is not loading. Try again in a minute.</p>';stopLapse();return}
+  if(all.length<3){box.innerHTML='<p class="dim">Still recording. A picture is saved every 10 minutes, so check back in half an hour.</p>';stopLapse();return}
+  const n=Math.min(24,all.length),pick=Array.from({length:n},(_,i)=>all[Math.round(i*(all.length-1)/(n-1))]),ims=[];let done=0;
+  await Promise.all([0,1,2,3].map(async w=>{for(let i=w;i<n;i+=4){if(lapse!=me)return;const im=new Image();im.src=pick[i][1];try{await im.decode();ims[i]=im}catch{}if(lapse==me)box.innerHTML=`<p class="dim">Loading picture ${++done} of ${n}.</p>`}}));
+  if(lapse!=me)return;const ok=pick.map((p,i)=>[p[0],ims[i]]).filter(x=>x[1]);
+  if(ok.length<2){box.innerHTML='<p class="dim">Those pictures are not loading right now.</p>';stopLapse();return}
+  box.innerHTML='<div class="lapse"><span id="lf"></span><div><button id="lp">Pause</button><input id="lr" type="range" aria-label="Time" min="0" max="'+(ok.length-1)+'" value="0"><small id="lt"></small></div></div>';
+  let i=0;const show=k=>{i=k;$('lf').replaceChildren(ok[k][1]);ok[k][1].alt='Lookout picture';$('lr').value=k;$('lt').textContent=when(ok[k][0]).replace(/^\w+,? /,'')},run=()=>{me.t=setInterval(()=>show((i+1)%ok.length),450);$('lp').textContent='Pause'},halt=()=>{clearInterval(me.t);me.t=0;$('lp').textContent='Play'};
+  $('lp').onclick=()=>me.t?halt():run();$('lr').oninput=e=>{halt();show(+e.target.value)};show(0);run()}
+
+/* ---------- wall mode ---------- */
+const wall={i:0,t:0,lock:null};
+function tiles(){const L=[];for(const c of D.fire||[])if(Date.now()-c.ts<36e5)L.push({n:c.n,u:()=>lookSrc(c.id),lo:c.lo});
+  const H=D.cams.filter(c=>c.s=='up').map(c=>({n:(c.r=='SR-1'?'PCH, ':'I-10, ')+c.n,u:()=>camSrc(c)}));L.sort((a,b)=>a.lo-b.lo);
+  const out=[];L.forEach((x,i)=>{if(H.length&&i%6==0)out.push(H[(i/6)%H.length]);out.push(x)});return out.length?out:H}
+function wallStep(){const T=tiles(),W=innerWidth,H=innerHeight,c=W<600?1:W<1100?2:3,rw=H<500?1:H<760&&c>1?2:3,n=Math.min(c*rw,T.length);
+  $('grid').style.gridTemplate=`repeat(${Math.ceil(n/c)||1},minmax(0,1fr))/repeat(${c},minmax(0,1fr))`;
+  const G=$('grid');while(G.children.length>n)G.lastChild.remove();while(G.children.length<n){const f=document.createElement('figure');f.append(document.createElement('figcaption'));G.append(f)}
+  if(!n){$('ticker').textContent='No cameras are answering right now.';return}
+  for(let k=0;k<n;k++){const x=T[(wall.i+k)%T.length],f=G.children[k],im=new Image();im.alt=x.n;im.onload=()=>{f.querySelector('img')?.remove();f.prepend(im);f.querySelector('figcaption').textContent=x.n};im.src=x.u()}
+  wall.i=(wall.i+n)%T.length;const b=brief(),w=b.filter(x=>x.s!='ok'),l=w.length?w:b;$('ticker').textContent=fmt(Date.now(),{hour:'numeric',minute:'2-digit'})+(l.length?'  '+l[(wall.k=(wall.k||0)+1)%l.length].t:'')}
+const wallRun=()=>{clearInterval(wall.t);wallStep();wall.t=setInterval(()=>{if(!document.hidden)wallStep()},15000);$('wallPause').textContent='Pause'};
+async function openWall(){$('wall').hidden=false;wallRun();$('wallClose').focus();document.documentElement.requestFullscreen?.().catch(()=>{});try{wall.lock=await navigator.wakeLock?.request('screen')}catch{}}
+function closeWall(){clearInterval(wall.t);wall.t=0;$('wall').hidden=true;$('grid').replaceChildren();wall.lock?.release?.();wall.lock=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+$('wallBtn').onclick=()=>D&&openWall();$('wallClose').onclick=closeWall;$('wallPause').onclick=()=>{if(wall.t){clearInterval(wall.t);wall.t=0;$('wallPause').textContent='Play'}else wallRun()};
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('wall').hidden)closeWall()});
 
 /* ---------- live video ---------- */
 function play(b,c){pick('cam',c,true);
@@ -308,10 +395,21 @@ async function sheriff(){try{
   /* the county stores local time as if it were UTC */
   D.sher=j.features.filter(f=>f.geometry).map(f=>{const a=f.attributes,t=new Date(a.INCIDENT_DATE),h=/HIT AND RUN/i.test(a.STAT_DESC);return{id:a.OBJECTID,ms:+t,hr:t.getUTCHours(),day:t.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'}),nm:h?'Hit and run':SH[a.CATEGORY],det:low(a.STAT_DESC.replace(/\s+/g,' ')),a:(a.STREET||'').toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase()),la:f.geometry.y,lo:f.geometry.x}});
   D.sherNew=Math.max(...D.sher.map(x=>x.ms));D.sherOk=D.sher.length>0;if(!D.sher.length)D.sher=null}catch{D.sherOk=false}draw()}
+async function road(){try{D.road=(await relay('road')).data;D.roadOk=true}catch{if(!D.road)D.roadOk=false}draw()}
+const AG='https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/',box=(a,b,c,d)=>`geometry=${a},${b},${c},${d}&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&f=json`;
+const DRILL=location.hash=='#drill';
+async function burning(){
+  await Promise.allSettled([
+   get(AG+'WFIGS_Incident_Locations_Current/FeatureServer/0/query?where='+encodeURIComponent("IncidentTypeCategory='WF' AND FireOutDateTime IS NULL")+'&outFields=IncidentName,IncidentSize,PercentContained,FireDiscoveryDateTime&'+box(-119.4,33.8,-118.1,34.4)).then(j=>{if(!j.features)throw 0;D.fires=j.features.map(f=>{const a=f.attributes;return{n:a.IncidentName||'Unnamed fire',ac:a.IncidentSize,pc:a.PercentContained,t:a.FireDiscoveryDateTime,la:f.geometry.y,lo:f.geometry.x,mi:milesTo(f.geometry.y,f.geometry.x)}}).sort((a,b)=>a.mi-b.mi)}),
+   get(AG+'WFIGS_Interagency_Perimeters_Current/FeatureServer/0/query?where=1%3D1&outFields=poly_IncidentName&maxAllowableOffset=0.0003&'+box(-119.2,33.9,-118.3,34.3)).then(j=>{D.perims=(j.features||[]).map(f=>f.geometry.rings)}),
+   get('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=34.03&longitude=-118.68&current=us_aqi').then(j=>{D.aqi=j.current.us_aqi}),
+   get('https://services.arcgis.com/BLN4oKB0N1YSgvY8/arcgis/rest/services/Power_Outages_(View)/FeatureServer/0/query?where=1%3D1&outFields=UtilityCompany,StartDate,EstimatedRestoreDate,Cause,ImpactedCustomers,OutageStatus&'+box(-119.04,33.95,-118.39,34.17)).then(j=>{if(!j.features)throw 0;D.pow=j.features.filter(f=>f.geometry&&f.attributes.OutageStatus=='Active'&&f.attributes.ImpactedCustomers>0).map(f=>{const a=f.attributes;return{co:a.UtilityCompany||'',t:a.StartDate,back:a.EstimatedRestoreDate>Date.now()?a.EstimatedRestoreDate:null,why:a.Cause?low(a.Cause):'Cause not given',c:a.ImpactedCustomers,la:f.geometry.y,lo:f.geometry.x}}).sort((a,b)=>b.c-a.c)})]);
+  if(DRILL)D.fires=[{n:'practice fire',ac:null,pc:null,t:Date.now()-6e5,la:34.07,lo:-118.7,mi:milesTo(34.07,-118.7),drill:true},...(D.fires||[])];
+  if(firesNear().length&&!D.alarmed){D.alarmed=true;setTab('now')}draw()}
 async function camCheck(){try{const u=new Set((await relay('cams')).data);for(const c of D.cams)c.s=u.has(c.id)?'up':c.s=='up'?'down':c.s;D.camsOk=true}catch{if(D.camsOk==null)D.camsOk=false}draw()}
 async function saved(){const[a,b]=await Promise.all([get('data/calls.json?t='+Date.now(),30000),get('data/cams.json?t='+Date.now(),30000)]);return{at:a.at,calls:a.calls,cams:b.cams}}
 function tick(){$('clock').textContent=fmt(Date.now(),{hour:'numeric',minute:'2-digit'})}
-const calm=()=>document.activeElement?.id!='q'&&!document.querySelector('video');
+const calm=()=>document.activeElement?.id!='q'&&!document.querySelector('video')&&!lapse&&$('wall').hidden;
 const redo=()=>{if(calm()){const v=$('view'),y=v.scrollTop;render();v.scrollTop=y}};
 (async()=>{
   tick();setInterval(tick,5000);render();
@@ -320,7 +418,7 @@ const redo=()=>{if(calm()){const v=$('view'),y=v.scrollTop;render();v.scrollTop=
   try{const[g,d]=await Promise.all([get('data/geo.json',30000),saved()]);G=g;D={...d,air:[],chp:[]}}catch{$('mode').textContent='Could not load the map data. Reload to try again.';return}
   buildMap();prep();fit(...JUMP['Whole coast']);render();document.fonts?.ready.then(draw);
   const status=ok=>{const any=ok||D.airOk||D.chpOk||D.camsOk;$('mode').innerHTML=any?'<b>Live</b>':'Offline. Showing saved calls.'};
-  const slow=async()=>{let ok=false;await Promise.all([pull().then(v=>{ok=v;status(v);redo()}),chp().then(redo),fire().then(redo),camCheck().then(redo)]);status(ok);redo()};
+  const slow=async()=>{let ok=false;await Promise.all([pull().then(v=>{ok=v;status(v);redo()}),chp().then(redo),fire().then(redo),road().then(redo),burning().then(redo),camCheck().then(redo)]);status(ok);redo()};
   let last=performance.now();
   setInterval(()=>{const n=performance.now(),s=(n-last)/1000;last=n;if(document.hidden||!D.air.length||s>30)return;glide(s);if(on.air)draw()},200);
   const airLoop=()=>planes().then(()=>{if(tab=='sky')redo()});

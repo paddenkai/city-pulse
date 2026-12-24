@@ -9,14 +9,23 @@ A live command center for the Santa Monica and Malibu coast: https://paddenkai.g
 | Malibu crime reports | LA County Sheriff | Last 60 days, posted weekly, 1 to 2 weeks behind |
 | Aircraft | adsb.fi | Every 15 seconds, moved along their heading in between |
 | CHP incidents | CHP | Every couple of minutes |
+| Road closures and signs | Caltrans | Every 5 minutes |
+| Power outages | Utilities via Cal OES | Every 2 minutes |
+| Wildfires, air quality | National interagency feed, Open-Meteo | Every 2 minutes |
 | Weather, waves, tide, quakes | NWS, Open-Meteo, NOAA, USGS | Every 2 minutes |
 | Police calls (Santa Monica only) | City open data | About a day behind, because the city posts late |
 
 ## How it works
 
 - `index.html` is the whole page. It draws its own map from `data/geo.json` (coast and roads from the US Census, terrain from AWS terrain tiles).
-- `supabase/functions/city-pulse-relay` is a small read-only Supabase function for the feeds a browser can't read directly: aircraft, CHP, wildfire cam list and camera status. It uses no database tables.
+- `supabase/functions/city-pulse-relay` is a small read-only Supabase function for the feeds a browser can't read directly: aircraft, CHP, wildfire cam list and camera status. Its only table is `city_pulse_frames`.
 - `.github/workflows/update.yml` runs `scripts/update.py`, which writes `data/calls.json` and `data/cams.json`. GitHub often delays scheduled runs by hours.
+
+## Modes
+
+- **Wall:** the Wall button cycles through every working camera, full screen.
+- **Fire mode:** turns on by itself when an active wildfire is within 8 miles of the coast. Add `#drill` to the address to preview it.
+- **Time-lapse:** the database timer `city-pulse-timelapse` calls the relay every 10 minutes. It saves links to lookout pictures, not the pictures, and deletes them after 26 hours. To stop it: `select cron.unschedule('city-pulse-timelapse');`
 
 ## Notes
 
