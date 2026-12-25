@@ -1,13 +1,13 @@
 {
  "calls": {
-  "count": 1258,
+  "count": 1217,
   "ok": true
  },
  "cams": {
   "count": 32,
   "ok": true
  },
- "generated_at": "2026-12-25T01:44:32Z",
+ "generated_at": "2026-12-25T08:54:38Z",
  "police_first_records": [
   {
    "_id": 2310465,
