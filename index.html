@@ -67,6 +67,11 @@ h2:not(:first-child){margin-top:26px}
 .cam{position:relative;display:block;width:100%;padding:0;border-radius:8px;overflow:hidden;background:#000;text-align:left}
 .cam img,.cam video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
 .cam span{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#1b3035;font-weight:600}
+.jump2{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 18px;scrollbar-width:none}.jump2 button{flex:none;padding:0 13px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-weight:600}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;margin-top:12px}.thumbs button{display:grid;gap:3px;align-content:start;padding:0;text-align:left;font-size:15px;line-height:1.25}.thumbs img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#000}.thumbs b{font-weight:600}
+.tube{margin:12px 0;border-radius:8px;overflow:hidden;background:#1b3035;display:grid;grid-template-columns:1fr auto;align-items:center}.tube iframe{grid-column:1/-1;display:block;width:100%;aspect-ratio:16/9;min-height:200px;border:0;background:#000}.tube p{padding:10px 12px;font-size:15px}.tube button{padding:0 18px;font-weight:600}
+.sat{display:block;width:100%;border-radius:8px;background:#000}
+.feed a{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .road{display:grid;gap:2px;margin-top:10px}
 .road button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-bottom:1px solid var(--line)}
 .road em{margin-left:auto;font-style:normal;font-size:14px;color:var(--dim)}
@@ -113,9 +118,24 @@ const RELAY='https://xthugqvchaibpynitfnb.supabase.co/functions/v1/city-pulse-re
 const $=i=>document.getElementById(i),TZ='America/Los_Angeles';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const mem={get(k,d){try{return JSON.parse(localStorage.getItem('cp2:'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('cp2:'+k,JSON.stringify(v))}catch{}}};
-const LAY={cams:['Cameras','#7fe0ee'],calls:['SM police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['Roads','#ff9a56'],pow:['Outages','#ffd84d'],sher:['Sheriff','#8fa8ff'],fire:['Wildfire cams','#c9ec6b']};
-const on={cams:true,calls:true,heat:false,air:true,chp:true,pow:true,sher:true,fire:true,...mem.get('on',{})};
+const RD={'SR-1':'PCH','I-10':'I-10','US-101':'101','I-405':'405','SR-23':'SR-23','SR-27':'Topanga Canyon','I-105':'105'},rn=r=>RD[r]||r;
+const LAY={tube:['Live video','#ffffff'],cams:['Highway cams','#7fe0ee'],calls:['SM police','#ff5c9a'],heat:['Heatmap','#c0447a'],air:['Aircraft','#f3f0c4'],chp:['Roads','#ff9a56'],pow:['Outages','#ffd84d'],sher:['Sheriff','#8fa8ff'],fire:['Wildfire cams','#c9ec6b']};
+const on={tube:true,cams:true,calls:true,heat:false,air:true,chp:true,pow:true,sher:true,fire:true,...mem.get('on',{})};
 let who=mem.get('who','sm'),openSite=null,tab=mem.get('tab2','now'),lapse=null,days=mem.get('days',3),q='',D=null,G=null,sel=null,openCam=null,shown=40;
+
+/* Live streams played in YouTube's own player. Each is run by the owner named here. If an owner restarts a stream its id changes: update it here. */
+const TUBE=[
+ {id:'E0TZTmTK-Ws',n:'Malibu Beach',by:'LA Times Studios',la:34.0335,lo:-118.678},
+ {id:'v97JpT3ZA0w',n:'Santa Monica Beach and Pier',by:'explore.org',la:34.0165,lo:-118.503},
+ {id:'EO_1LWqsCNE',n:'Venice boardwalk, V Hotel',by:'Teleport.camera',la:33.9885,lo:-118.4745},
+ {id:'D33ZD6sRvnA',n:'Venice boardwalk, south',by:"Ready When You're Ready",la:33.9862,lo:-118.4735},
+ {id:'GBcHDAT_8H4',n:'Venice Breakwater surf',by:'Venice Vive',la:33.984,lo:-118.476},
+ {id:'n4I0d44oBEs',n:'LAX north runways, with tower audio',by:'AirlineVideosLive+',la:33.9505,lo:-118.402},
+ {id:'KzsNnyN8D_Q',n:'LAX south runways, with tower audio',by:'AirlineVideosLive+',la:33.937,lo:-118.402},
+ {id:'5OQkDgsIhHk',n:'Downtown LA skyline',by:'FaireFilm'},
+ {id:'IqKymgQg-gI',n:'California seismographs',by:'CaSeismograph'}];
+let openTube=null,road1=mem.get('road1','beach'),sat='GEOCOLOR';const tubeBad=new Set();
+const RG={beach:['Beach',['SR-1','I-10']],v101:['101',['US-101','SR-23','SR-27']],lax:['405 and LAX',['I-405','I-105']]};
 
 /* ---------- names ---------- */
 const CODE={211:'Robbery',240:'Assault',242:'Battery',245:'Assault with weapon',415:'Disturbance',459:'Burglary',484:'Theft',487:'Grand theft',488:'Petty theft',594:'Vandalism',602:'Trespassing',647:'Disorderly conduct',5150:'Mental health hold',10851:'Stolen vehicle',20001:'Hit and run, injury',20002:'Hit and run',23152:'DUI'};
@@ -149,8 +169,8 @@ function fit(a,b,c,d){ /* west south east north */
   const x0=px(a),x1=px(c),y0=py(d),y1=py(b);
   cam={x:(x0+x1)/2,y:(y0+y1)/2,z:Math.min(w/(x1-x0),(h-110)/(y1-y0))};draw();
 }
-const JUMP={'Whole coast':[-118.83,33.99,-118.45,34.06],'Santa Monica':[-118.52,33.993,-118.45,34.05],'Malibu':[-118.72,34.02,-118.62,34.05],'Topanga to Pier':[-118.62,34.0,-118.48,34.05]};
-const PLACE=[['Santa Monica',34.0265,-118.4865,1],['Malibu',34.046,-118.69,1],['Pacific Palisades',34.052,-118.526],['Topanga',34.093,-118.602],['Venice',33.985,-118.462],['Point Dume',34.009,-118.806],['Zuma Beach',34.026,-118.835],['Santa Monica Bay',33.972,-118.6,2]];
+const JUMP={'Whole coast':[-118.83,33.99,-118.45,34.06],'Santa Monica':[-118.52,33.993,-118.45,34.05],'Malibu':[-118.72,34.02,-118.62,34.05],'Topanga to Pier':[-118.62,34.0,-118.48,34.05],'Venice and LAX':[-118.49,33.93,-118.36,34.0],'All cameras':[-119.3,33.92,-118.36,34.28]};
+const PLACE=[['Santa Monica',34.0265,-118.4865,1],['Malibu',34.046,-118.69,1],['Pacific Palisades',34.052,-118.526],['Topanga',34.093,-118.602],['Venice',33.985,-118.462],['Point Dume',34.009,-118.806],['Zuma Beach',34.026,-118.835],['LAX',33.943,-118.408],['Oxnard',34.197,-119.177],['Thousand Oaks',34.189,-118.875],['Santa Monica Bay',33.955,-118.6,2]];
 const ZW=()=>w/(cam.z*K*1e5); /* degrees of longitude on screen */
 let raf=0;const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 const calls=()=>{if(!D)return[];const end=D.newest,cut=end-days*864e5;return D.calls.filter(c=>c.ms>=cut&&(!q||(c.nm+' '+c.a).toLowerCase().includes(q)))};
@@ -166,7 +186,7 @@ function paint(){
   st(P.hi,'#5d4b36',.9);st(P.lo,'#46402f',.7);
   if(ZW()<.2)st(P.r3,'#2b4247',.9);
   st(P.r2,'#3d585d',1.2);st(P.r1,'#6d8b8f',2.4);
-  cx.fillStyle='#0a1418';cx.fill(P.sea);cx.fillRect(-9e4,24500,(-118.39-W0)*1e5*K+9e4,9e4);st(P.deep,'#16303a',1);st(P.coast,'#8fb4b6',1.3);
+  cx.fillStyle='#0a1418';cx.fill(P.sea);cx.fillRect(-9e4,41000,(-118.33-W0)*1e5*K+9e4,9e4);st(P.deep,'#16303a',1);st(P.coast,'#8fb4b6',1.3);
   cx.setTransform(r,0,0,r,0,0);
   if(D){
     const cs=on.calls||on.heat?calls():[],ss=on.sher||on.heat?sher():[];
@@ -185,6 +205,7 @@ function paint(){
     if(on.cams){const s=ZW()<.15?13:8;
       for(const c of [...D.cams].sort((a,b)=>(a.s=='up')-(b.s=='up'))){const[x,y]=at(c.la,c.lo),u=c.s=='up',k=u?s+4:s;
         cx.beginPath();cx.roundRect(x-k/2,y-k/2,k,k,3);cx.fillStyle=u?'#7fe0ee':'#0f1d21';cx.fill();cx.lineWidth=1.6;cx.strokeStyle=u?'#0c181b':'#789598';cx.stroke()}}
+    if(on.tube)for(const v of TUBE){if(!v.la||tubeBad.has(v.id))continue;const[x,y]=at(v.la,v.lo),k=ZW()<.15?11:8;cx.fillStyle='#fff';cx.strokeStyle='#0c181b';cx.lineWidth=1.5;cx.beginPath();cx.arc(x,y,k,0,7);cx.fill();cx.stroke();cx.fillStyle='#0c181b';cx.beginPath();cx.moveTo(x-k*.3,y-k*.48);cx.lineTo(x+k*.55,y);cx.lineTo(x-k*.3,y+k*.48);cx.fill()}
     if(on.air)for(const a of D.air){const[x,y]=at(a.la,a.lo);
       cx.save();cx.translate(x,y);cx.rotate((a.tr||0)*Math.PI/180);cx.strokeStyle='#f3f0c455';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,10);cx.lineTo(0,34);cx.stroke();
       cx.fillStyle='#f3f0c4';cx.beginPath();cx.moveTo(0,-11);cx.lineTo(8,9);cx.lineTo(0,5);cx.lineTo(-8,9);cx.fill();cx.restore();
@@ -196,25 +217,27 @@ function paint(){
 }
 const pts=new Map();let moved=0,pd=0;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size==1)moved=0;pd=0});
-function zoom(f,x,y){const z=Math.max(w/6e4,Math.min(.5,cam.z*f)),X=(x-w/2)/cam.z+cam.x,Y=(y-h/2)/cam.z+cam.y;cam={x:X-(x-w/2)/z,y:Y-(y-h/2)/z,z};draw()}
+function zoom(f,x,y){const z=Math.max(w/9e4,Math.min(.5,cam.z*f)),X=(x-w/2)/cam.z+cam.x,Y=(y-h/2)/cam.z+cam.y;cam={x:X-(x-w/2)/z,y:Y-(y-h/2)/z,z};draw()}
 cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.offsetX-p[0],dy=e.offsetY-p[1];
   moved+=Math.abs(dx)+Math.abs(dy);pts.set(e.pointerId,[e.offsetX,e.offsetY]);cam.x-=dx/cam.z/pts.size;cam.y-=dy/cam.z/pts.size;
   if(pts.size==2){moved=99;const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d}
-  cam.x=Math.max(0,Math.min(53000,cam.x));cam.y=Math.max(0,Math.min(24000,cam.y));draw()});
+  cam.x=Math.max(0,Math.min(82000,cam.x));cam.y=Math.max(0,Math.min(41000,cam.y));draw()});
 const up=e=>{if(!pts.delete(e.pointerId))return;pd=0;if(moved<8&&e.type=='pointerup')hit(e.offsetX,e.offsetY)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
 function hit(x,y){if(!D)return;let b=null,bd=24;const t=(k,o,adv)=>{if(o.la==null)return;const[a,c]=at(o.la,o.lo),d=Math.hypot(a-x,c-y)-adv;if(d<bd){bd=d;b=[k,o]}};
   if(on.air)D.air.forEach(o=>t('air',o,6));if(on.chp)D.chp.forEach(o=>t('chp',o,5));
-  if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.fire)SITES().forEach(o=>t('fire',o,4));firesNear().forEach(o=>t('burn',o,8));if(on.pow)(D.pow||[]).forEach(o=>t('pow',o,4));if(on.chp)(D.road?.active||[]).forEach(o=>t('road',o,4));if(on.calls)calls().forEach(o=>t('call',o,0));if(on.sher)sher().forEach(o=>t('sher',o,0));
+  if(on.tube)TUBE.forEach(o=>tubeBad.has(o.id)||t('tube',o,7));if(on.cams)D.cams.forEach(o=>t('cam',o,o.s=='up'?6:3));if(on.fire)SITES().forEach(o=>t('fire',o,4));firesNear().forEach(o=>t('burn',o,8));if(on.pow)(D.pow||[]).forEach(o=>t('pow',o,4));if(on.chp)(D.road?.active||[]).forEach(o=>t('road',o,4));if(on.calls)calls().forEach(o=>t('call',o,0));if(on.sher)sher().forEach(o=>t('sher',o,0));
   b?pick(b[0],b[1]):close()}
 const CS={up:'Sending a picture',down:'No picture right now',off:'Down for construction'};
 function pick(k,o,go){sel=o;
   if(go&&o.la!=null){cam.x=px(o.lo);cam.y=py(o.la);cam.z=Math.max(cam.z,w/(.05*K*1e5))}
-  const T={cam:()=>[o.n,`${o.r=='SR-1'?'PCH':'I-10'} camera ${o.id}. ${CS[o.s]}.`],call:()=>[o.nm,`${o.a}. ${when(o.t)}.${o.o?' '+low(o.o)+'.':''}`],
+  const T={cam:()=>[o.n,`${rn(o.r)} camera ${o.id}. ${CS[o.s]}.`],tube:()=>[o.n,`Live video by ${o.by}.`],call:()=>[o.nm,`${o.a}. ${when(o.t)}.${o.o?' '+low(o.o)+'.':''}`],
     air:()=>[o.f||'Aircraft',`${o.t||'Unknown type'} at ${Number(o.alt).toLocaleString()} ft, ${Math.round(o.gs*1.151)} mph, heading ${compass(o.tr)}.`],chp:()=>[o.k,`${o.a}. ${o.tm||''}`],sher:()=>[o.nm,`${o.a}. ${o.day}. ${o.det}.`],burn:()=>['Fire reported: '+o.n,`${o.ac?o.ac+' acres. ':'Size not reported. '}Started ${when(o.t)}.`],pow:()=>[`${o.c.toLocaleString()} without power`,`${o.why}. Since ${when(o.t)}. ${o.back?'Expected back '+when(o.back):'No restore time yet'}.`],road:()=>[roadName(o.r)+' lane work',closeText(o)],
     fire:()=>[o.n,`Wildfire lookout, ${o.cams.length} cameras. ${o.up?'Sending pictures':'No recent picture'}.`]}[k]();
   $('pop').innerHTML=`<b>${esc(T[0])}</b><span class="dim">${esc(T[1])}</span><button aria-label="Close" id="px">×</button>`;$('pop').hidden=false;$('px').onclick=close;
+  if(k=='tube'){openTube=o.id;if(tab=='cams')render();else setTab('cams');$('streams')?.scrollIntoView({block:'start'})}
+  if(k=='cam')for(const g in RG)if(RG[g][1].includes(o.r))road1=g;
   if(k=='fire'){openSite=o.k;if(tab=='cams')render();else setTab('cams');$('lookouts')?.scrollIntoView({block:'start'})}
   if(k=='cam'&&o.s=='up'){openCam=o.id;if(tab=='cams')render();else setTab('cams')}
   draw()}
@@ -243,9 +266,10 @@ const closeText=o=>`${o.work}, ${o.a} to ${o.b}, ${o.dir.toLowerCase()}bound. ${
 const HELI=/^(AS50|AS55|AS65|EC\w\w|B06|B06T|B407|B412|B429|B505|R22|R44|R66|H60|S70|S76|A109|A119|A139|H125|H500|MD52|MD60|UH1)$/;
 const pchSigns=()=>(D.road?.signs||[]).filter(s=>/\bPCH\b|MALIBU|TOPANGA|\b(SR|RTE|ROUTE|HWY)[ -]?(1|27)\b/i.test(s.text.join(' ')));
 const milesTo=(la,lo)=>Math.min(...[[34.01,-118.49],[34.04,-118.55],[34.04,-118.68],[34.02,-118.8],[34.05,-118.94],[34.09,-118.6]].map(p=>Math.hypot((la-p[0])*69,(lo-p[1])*57.2)));
-/* fire mode: an active wildfire within 8 miles of the coast that started in the last day, or a big uncontained one */
-const firesNear=()=>D?(D.fires||[]).filter(f=>f.mi<8&&(Date.now()-f.t<864e5||(f.ac>10&&(f.pc||0)<100&&Date.now()-f.t<30*864e5))):[];
-const cap=t=>t.toLowerCase().replace(/(^|[ -])[a-z]/g,c=>c.toUpperCase()).replace(/\bPch\b/g,'PCH').replace(/\bCyn\b/g,'Canyon');
+/* fire mode: within 8 miles of the coast road, and either fresh (6 hours), over an acre today, or big and uncontained.
+   Small reports inland in the city (east of -118.42) don't count: most are minor and never get a size. */
+const firesNear=()=>D?(D.fires||[]).filter(f=>{const h=(Date.now()-f.t)/36e5,ac=f.ac||0;if(f.mi>=8||(f.lo>-118.42&&ac<10))return false;return h<6||(ac>=1&&h<24)||(ac>10&&(f.pc||0)<100&&h<720)}):[];
+const cap=t=>t.toLowerCase().replace(/(^|[ -])[a-z]/g,c=>c.toUpperCase()).replace(/\bPch\b/g,'PCH').replace(/\bCyn\b/g,'Canyon').replace(/\bClsd\b/g,'Closed');
 function brief(){
   const o=[],add=(s,t,d,go)=>o.push({s,t,d,go}),pl=(n,a,b)=>n+' '+(n==1?a:b),f=firesNear(),R=D.road,sg=pchSigns(),ac=(R?.active||[]).filter(x=>x.r=='SR-1');
   if(f.length)add('bad',pl(f.length,'fire','fires')+' reported near the coast',f[0].n+', about '+Math.round(f[0].mi)+' miles from the coast road','fire');
@@ -259,6 +283,13 @@ function brief(){
   if(D.airOk){const h=D.air.filter(a=>HELI.test(a.t)),l=h.filter(a=>a.alt<2000);add('ok',pl(D.air.length,'aircraft','aircraft')+' overhead',h.length?pl(h.length,'helicopter','helicopters')+(l.length?', '+l.length+' below 2,000 ft':''):'','sky')}
   if(D.camsOk||D.fireOk)add('ok',pl(D.cams.filter(c=>c.s=='up').length,'highway camera','highway cameras')+(D.fire?' and '+SITES().filter(x=>x.up).length+' lookouts':'')+' up','','cams');
   return o}
+const RADIO=[['Malibu and Topanga fire','County, city and park crews in the Santa Monica Mountains','https://www.broadcastify.com/listen/feed/31522'],['LA County fire dispatch','Countywide dispatch channel','https://www.broadcastify.com/listen/feed/19346'],['More LA County channels','CHP, city fire, aircraft and more','https://www.broadcastify.com/listen/ctid/201']];
+function streams(){const T=TUBE.filter(v=>!tubeBad.has(v.id)),o=T.find(v=>v.id==openTube);
+  return`<h2 id="streams">${T.length} live video streams</h2><p class="dim">Tap to play. Beaches, LAX, downtown and seismographs.</p>
+  ${o?`<div class="tube"><iframe src="https://www.youtube-nocookie.com/embed/${o.id}?autoplay=1&mute=1&playsinline=1&rel=0" title="${esc(o.n)} live video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p><b>${esc(o.n)}</b><br><a class="dim" href="https://www.youtube.com/watch?v=${o.id}">By ${esc(o.by)} on YouTube</a></p><button data-stop="1">Stop</button></div>`:''}
+  <div class="thumbs">${T.filter(v=>v!=o).map(v=>`<button data-tube="${v.id}"><img loading="lazy" src="https://i.ytimg.com/vi/${v.id}/mqdefault_live.jpg" alt=""><b>${esc(v.n)}</b><small class="dim">${esc(v.by)}</small></button>`).join('')}</div>`}
+const links=()=>`<h2 id="more1">On their own sites</h2><p class="dim">These don't offer embedding, so they open in a new page.</p><div class="feed">${[['Santa Monica Pier cams','Pacific Park, several views','https://pacpark.com/santa-monica-pier-live-cams/'],['Malibu Pier cam','HDOnTap','https://hdontap.com/stream/204757/malibu-pier-live-webcam/']].map(([n,s,u])=>`<a href="${u}"><b>${n}</b><small>Open</small><small>${s}</small></a>`).join('')}</div>`;
+const space=()=>`<h2 id="space">From space</h2><p class="dim">NOAA's GOES-18 satellite over the Southwest, refreshed every 5 to 10 minutes.</p><div class="pick">${[['GEOCOLOR','Clouds'],['FireTemperature','Fire heat']].map(([k,n])=>`<button data-sat="${k}" aria-pressed="${k==sat}">${n}</button>`).join('')}</div><img class="sat" loading="lazy" src="https://cdn.star.nesdis.noaa.gov/GOES18/ABI/SECTOR/psw/${sat}/600x600.jpg?t=${Math.floor(Date.now()/3e5)}" alt="Satellite view of the Southwest">`;
 const V={
  now(){const b=brief(),bad=b.filter(x=>x.s=='bad'||x.s=='warn'),R=D.road,f=firesNear(),sg=pchSigns();
   const near=f.length?SITES().filter(x=>x.up).map(x=>({...x,d:Math.hypot((x.la-f[0].la)*69,(x.lo-f[0].lo)*57.2)})).sort((a,b)=>a.d-b.d).slice(0,3):[];
@@ -267,14 +298,18 @@ const V={
   <div class="brief">${b.map(x=>`<button class="${x.s}" data-go="${x.go}"><i></i><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:''}</button>`).join('')}</div>
   <h2 id="roads">Roads</h2>${!R?`<p class="dim">${D.roadOk===false?'Caltrans road data is not answering.':'Loading road data.'}</p>`:`${sg.map(x=>`<div class="sign">${x.text.map(esc).join('<br>')}</div><p class="dim" style="font-size:14px;margin-top:4px">Sign on ${esc(x.r)} at ${esc(cap(x.n))}</p>`).join('')}
   <div class="feed">${R.active.map(x=>`<button disabled style="cursor:default"><b>${roadName(x.r)}: lane work now</b><small></small><small>${esc(closeText(x))}</small></button>`).join('')}${[...new Map(R.next.map(x=>[x.r+x.s+[x.a,x.b].sort(),x])).values()].slice(0,8).map(x=>`<button disabled style="cursor:default"><b>${roadName(x.r)}: ${esc(x.work.toLowerCase())}</b><small>${fmt(x.s,{month:'short',day:'numeric'})}</small><small>Planned, ${esc(x.a)} to ${esc(x.b)}, ${fmt(x.s,{hour:'numeric'})} to ${x.e?fmt(x.e,{hour:'numeric'}):'open end'}</small></button>`).join('')}</div>${!sg.length&&!R.active.length&&!R.next.length?'<p class="dim">Nothing active or planned this week.</p>':''}`}
+  <h2>Radio</h2><p class="dim">Live scanner audio, opens on Broadcastify.</p><div class="feed">${RADIO.map(([n,s,u])=>`<a href="${u}"><b>${n}</b><small>Listen</small><small>${s}</small></a>`).join('')}</div>
   <h2 id="power">Power</h2>${!D.pow?'<p class="dim">Outage data not loaded.</p>':D.pow.length?`<div class="feed">${D.pow.map((o,i)=>`<button data-pow="${i}"><b>${o.c.toLocaleString()} without power</b><small>${esc(o.co)}</small><small>${esc(o.why)}. ${o.back?'Expected back '+when(o.back):'No restore time yet'}</small></button>`).join('')}</div>`:'<p class="dim">No outages in the map area.</p>'}
   <p class="dim" style="margin-top:22px;font-size:14px">Roads from Caltrans, outages from the utilities via Cal OES, fires from the national interagency feed. All can lag. Not for emergencies; call 911.</p>`},
  cams(){const c=D.cams,u=c.filter(x=>x.s=='up'),sort=a=>a.sort((x,y)=>x.lo-y.lo);
+  const g=RG[road1]?road1:'beach',inG=x=>RG[g][1].includes(x.r);
   const row=x=>`<button data-cam="${x.id}"><span class="sq ${x.s=='up'?'up':''}"></span>${esc(x.n)}<em>${x.s=='down'&&D.camsOk==null?'Checking':{up:'Live',down:'No picture',off:'Construction'}[x.s]}</em></button>`;
   const o=u.find(x=>x.id==openCam);if(o)u.unshift(...u.splice(u.indexOf(o),1));
-  return `<h2>${D.camsOk==null?'Checking '+c.length+' cameras':u.length+' of '+c.length+' highway cameras are up'}</h2><p class="dim">Caltrans highway cameras, west to east. Dark ones light up here when Caltrans turns them back on.</p>
-  <div class="wall">${u.map(x=>`<button class="cam" data-play="${x.id}"><img src="${esc(camSrc(x))}" alt="Camera view at ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">Tap for video</small></span></button>`).join('')}</div>
-  <h2>PCH</h2><div class="road">${sort(c.filter(x=>x.r=='SR-1')).map(row).join('')}</div><h2>I-10</h2><div class="road">${sort(c.filter(x=>x.r!='SR-1')).map(row).join('')}</div>${fires()}`},
+  return `<div class="jump2">${[['streams','Video'],['hwy','Highways'],['lookouts','Wildfire'],['space','Space'],['more1','Links']].map(([k,n])=>`<button data-sec="${k}">${n}</button>`).join('')}</div>${streams()}
+  <h2 id="hwy">${D.camsOk==null?'Checking '+c.length+' cameras':u.length+' of '+c.length+' highway cameras are up'}</h2><p class="dim">Caltrans cameras, west to east. Dark ones light up here when Caltrans turns them back on.</p>
+  <div class="pick">${Object.entries(RG).map(([k,[n,rs]])=>`<button data-rg="${k}" aria-pressed="${k==g}">${n} (${u.filter(x=>rs.includes(x.r)).length})</button>`).join('')}</div>
+  <div class="wall">${u.filter(inG).map(x=>`<button class="cam" data-play="${x.id}"><img loading="lazy" src="${esc(camSrc(x))}" alt="Camera view at ${esc(x.n)}"><span>${esc(x.n)}<small class="dim">${rn(x.r)}, tap for video</small></span></button>`).join('')}</div>
+  ${RG[g][1].map(r=>{const l=sort(c.filter(x=>x.r==r));return l.length?`<h2>${rn(r)}</h2><div class="road">${l.map(row).join('')}</div>`:''}).join('')}${fires()}${space()}${links()}`},
  calls(){
   if(who=='mb'){const c=sher();if(!D.sher)return whoPick()+`<h2>${D.sherOk===false?"Sheriff's reports are not loading":"Loading Sheriff's reports"}</h2>`;
    return `${whoPick()}<h2>${c.length} reports around Malibu</h2><p class="dim" style="margin-bottom:12px">${lateS()}</p>${search()}
@@ -316,6 +351,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.go){const g=d.go;if(g=='road')$('roads').scrollIntoView();else if(g=='pow')$('power').scrollIntoView();else if(g=='fire'){const f=firesNear()[0];if(f)pick('burn',f,true)}else if(g=='chp'&&D.chp[0]){setTab('sky');pick('chp',D.chp[0],true)}else setTab(g=='chp'?'sky':g)}
   else if(d.pow)pick('pow',D.pow[d.pow],true);
   else if(d.lapse)playLapse(d.lapse);
+  else if(d.tube){openTube=d.tube;const o=TUBE.find(x=>x.id==d.tube);if(o.la)pick('tube',o,true);else{render();$('streams').scrollIntoView()}}
+  else if(d.stop){openTube=null;render();$('streams').scrollIntoView()}
+  else if(d.rg){road1=d.rg;mem.set('road1',road1);render();$('hwy').scrollIntoView()}
+  else if(d.sat){sat=d.sat;render();$('space').scrollIntoView()}
+  else if(d.sec)$(d.sec)?.scrollIntoView()
   else if(d.who){who=d.who;mem.set('who',who);shown=40;render()}
   else if(d.site){const o=SITES().find(x=>x.k==d.site);pick('fire',o,true)}
   else if(d.sher){pick('sher',D.sher.find(x=>x.id==d.sher),true)}
@@ -345,7 +385,7 @@ async function playLapse(site){
 /* ---------- wall mode ---------- */
 const wall={i:0,t:0,lock:null};
 function tiles(){const L=[];for(const c of D.fire||[])if(Date.now()-c.ts<36e5)L.push({n:c.n,u:()=>lookSrc(c.id),lo:c.lo});
-  const H=D.cams.filter(c=>c.s=='up').map(c=>({n:(c.r=='SR-1'?'PCH, ':'I-10, ')+c.n,u:()=>camSrc(c)}));L.sort((a,b)=>a.lo-b.lo);
+  const H=D.cams.filter(c=>c.s=='up').map(c=>({n:rn(c.r)+', '+c.n,u:()=>camSrc(c)}));L.sort((a,b)=>a.lo-b.lo);
   const out=[];L.forEach((x,i)=>{if(H.length&&i%6==0)out.push(H[(i/6)%H.length]);out.push(x)});return out.length?out:H}
 function wallStep(){const T=tiles(),W=innerWidth,H=innerHeight,c=W<600?1:W<1100?2:3,rw=H<500?1:H<760&&c>1?2:3,n=Math.min(c*rw,T.length);
   $('grid').style.gridTemplate=`repeat(${Math.ceil(n/c)||1},minmax(0,1fr))/repeat(${c},minmax(0,1fr))`;
@@ -409,7 +449,7 @@ async function burning(){
 async function camCheck(){try{const u=new Set((await relay('cams')).data);for(const c of D.cams)c.s=u.has(c.id)?'up':c.s=='up'?'down':c.s;D.camsOk=true}catch{if(D.camsOk==null)D.camsOk=false}draw()}
 async function saved(){const[a,b]=await Promise.all([get('data/calls.json?t='+Date.now(),30000),get('data/cams.json?t='+Date.now(),30000)]);return{at:a.at,calls:a.calls,cams:b.cams}}
 function tick(){$('clock').textContent=fmt(Date.now(),{hour:'numeric',minute:'2-digit'})}
-const calm=()=>document.activeElement?.id!='q'&&!document.querySelector('video')&&!lapse&&$('wall').hidden;
+const calm=()=>document.activeElement?.id!='q'&&!document.querySelector('video,iframe')&&!lapse&&$('wall').hidden;
 const redo=()=>{if(calm()){const v=$('view'),y=v.scrollTop;render();v.scrollTop=y}};
 (async()=>{
   tick();setInterval(tick,5000);render();
@@ -422,6 +462,7 @@ const redo=()=>{if(calm()){const v=$('view'),y=v.scrollTop;render();v.scrollTop=
   let last=performance.now();
   setInterval(()=>{const n=performance.now(),s=(n-last)/1000;last=n;if(document.hidden||!D.air.length||s>30)return;glide(s);if(on.air)draw()},200);
   const airLoop=()=>planes().then(()=>{if(tab=='sky')redo()});
+  Promise.all(TUBE.map(async v=>{try{const r=await fetch('https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v='+v.id);if(r.status>=400&&r.status<500&&r.status!=429)tubeBad.add(v.id)}catch{}})).then(redo);
   slow();airLoop();sheriff().then(redo);setInterval(()=>{if(!document.hidden)sheriff().then(redo)},36e5);
   setInterval(()=>{if(!document.hidden)airLoop()},15000);
   setInterval(()=>{if(!document.hidden)slow()},120000);

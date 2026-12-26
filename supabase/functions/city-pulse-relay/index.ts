@@ -45,21 +45,34 @@ async function chp() {
   return out;
 }
 
-const CAMS = [100, 101, 102, 103, 104, 105, 200, 201, 202, 203, 204, 229, 230, 231, 232, 233, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 249, 250];
+// Camera list comes from Caltrans itself, looked up once an hour. Same area and roads as scripts/update.py.
+const ROADS = ["SR-1", "I-10", "US-101", "I-405", "SR-23", "SR-27", "I-105"];
+let camList: { at: number; list: [string, string][] } = { at: 0, list: [] };
+async function camUrls() {
+  if (Date.now() - camList.at < 3600000) return camList.list;
+  const j = await (await grab("https://cwwp2.dot.ca.gov/data/d7/cctv/cctvStatusD07.json", 20000)).json();
+  const list: [string, string][] = [];
+  for (const { cctv: c } of j.data) {
+    const l = c.location, la = +l.latitude, lo = +l.longitude, v = c.imageData.streamingVideoURL || "", id = l.locationName.match(/\((\d+)\)/)?.[1];
+    if (id && c.inService === "true" && ROADS.includes(l.route) && la > 33.9 && la < 34.3 && lo > -119.31 && lo < -118.355 && v.startsWith("https://wzmedia.dot.ca.gov/")) list.push([id, v]);
+  }
+  if (list.length) camList = { at: Date.now(), list };
+  return list;
+}
 async function cams() {
-  const todo = [...CAMS], up: string[] = [];
+  const todo = [...await camUrls()], up: string[] = [];
   let answered = 0;
   const run = async () => {
     for (let c; (c = todo.shift()); ) {
       try {
-        const r = await fetch(`https://wzmedia.dot.ca.gov/D7/CCTV-${c}.stream/playlist.m3u8`, { headers: UA, signal: AbortSignal.timeout(6000) });
+        const r = await fetch(c[1], { headers: UA, signal: AbortSignal.timeout(6000) });
         await r.body?.cancel();
         answered++;
-        if (r.ok) up.push(String(c));
+        if (r.ok) up.push(c[0]);
       } catch { /* no answer: counts as down */ }
     }
   };
-  await Promise.all(Array.from({ length: 8 }, run));
+  await Promise.all(Array.from({ length: 16 }, run));
   if (!answered) throw new Error("camera server not answering");
   return up;
 }

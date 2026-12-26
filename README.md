@@ -4,7 +4,9 @@ A live command center for the Santa Monica and Malibu coast: https://paddenkai.g
 
 | Layer | Source | How fresh |
 |---|---|---|
-| Cameras (PCH, I-10) | Caltrans | Live video when a camera is up; status rechecked every 2 to 3 minutes |
+| Live video streams | YouTube, by each stream's owner | Live |
+| Satellite | NOAA GOES-18 | Every 5 to 10 minutes |
+| Highway cameras (PCH, 10, 101, 405, 105, 23) | Caltrans | Live video when a camera is up; status rechecked every 2 to 3 minutes |
 | Wildfire cams | ALERTCalifornia, UC San Diego | Newest photo when you tap a lookout |
 | Malibu crime reports | LA County Sheriff | Last 60 days, posted weekly, 1 to 2 weeks behind |
 | Aircraft | adsb.fi | Every 15 seconds, moved along their heading in between |
@@ -24,13 +26,15 @@ A live command center for the Santa Monica and Malibu coast: https://paddenkai.g
 ## Modes
 
 - **Wall:** the Wall button cycles through every working camera, full screen.
-- **Fire mode:** turns on by itself when an active wildfire is within 8 miles of the coast. Add `#drill` to the address to preview it.
+- **Fire mode:** turns on by itself when a new or growing wildfire is within 8 miles of the coast road. Small unsized reports inland in the city are ignored. Add `#drill` to the address to preview it.
 - **Time-lapse:** the database timer `city-pulse-timelapse` calls the relay every 10 minutes. It saves links to lookout pictures, not the pictures, and deletes them after 26 hours. To stop it: `select cron.unschedule('city-pulse-timelapse');`
 
 ## Notes
 
 - adsb.fi, Open-Meteo and ALERTCalifornia are free for non-commercial use only. ALERTCalifornia must be credited, and its pictures shown uncropped.
 - Sheriff's reports use an allow-list of types. Domestic, child, sex and family cases are never requested, because a pin could identify a victim.
-- If a camera ID is added by Caltrans, add it to `CAMS` in the relay so its status gets checked.
+- New Caltrans cameras in the area are picked up automatically.
+- The YouTube streams are listed in `TUBE` in `index.html`. If an owner restarts a stream, its ID changes and needs updating there.
+- Only cameras their owners publish for the public belong here. Never add someone's unsecured private camera.
 - `data/debug.json` shows how the last update went.
 - Permits, business licenses and liquor licenses were removed in December 2026. The old version is in the git history.

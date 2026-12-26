@@ -3,7 +3,7 @@
 City Pulse data updater. Writes the two files the page can't build for itself:
 
   data/calls.json  Santa Monica police calls (city open data, pins from the US Census geocoder)
-  data/cams.json   Caltrans cameras on PCH and I-10 from Malibu to Santa Monica
+  data/cams.json   Caltrans cameras on the coast, the 101, the 405 and nearby roads
 
 Everything else on the page is live: weather, ocean and quakes straight from the browser,
 aircraft, CHP incidents and camera status through the Supabase relay.
@@ -243,22 +243,32 @@ CAM_NAMES = {
 }
 
 
+ROADS = ("SR-1", "I-10", "US-101", "I-405", "SR-23", "SR-27", "I-105")  # keep in step with the relay
+
+
+def cam_name(raw):
+    s = tidy(raw)
+    s = re.sub(r"(?i)\b([nsew])/o\b", lambda m: {"n": "north", "s": "south", "e": "east", "w": "west"}[m.group(1).lower()] + " of", s)
+    s = re.sub(r"\b[A-Z]{4,}\b", lambda m: m.group(0).capitalize(), s)
+    return s[:1].upper() + s[1:]
+
+
 def fetch_cams():
     cams = []
     for row in json.loads(http_get(CALTRANS))["data"]:
         c = row["cctv"]
         loc = c["location"]
         la, lo = num(loc["latitude"]), num(loc["longitude"])
-        if la is None or lo is None or loc["route"] not in ("SR-1", "I-10"):
+        if la is None or lo is None or loc["route"] not in ROADS:
             continue
-        if not (33.96 < la < 34.12 and -118.98 < lo < -118.455):
+        if not (33.9 < la < 34.3 and -119.31 < lo < -118.355):
             continue
         m = re.search(r"\((\d+)\)\s*(.*)$", loc["locationName"])
         if not m:
             continue
         img = c["imageData"]
         cams.append({
-            "id": m.group(1), "n": CAM_NAMES.get(m.group(1), tidy(m.group(2))), "r": loc["route"],
+            "id": m.group(1), "n": CAM_NAMES.get(m.group(1)) or cam_name(m.group(2)), "r": loc["route"],
             "la": la, "lo": lo,
             "v": img.get("streamingVideoURL") or "", "i": img["static"]["currentImageURL"],
             "s": "down" if c["inService"] == "true" else "off",  # the page finds out which are up
