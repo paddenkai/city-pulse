@@ -5,6 +5,8 @@
 //   ?feed=cams  which Caltrans camera streams are up
 //   ?feed=fire  ALERTCalifornia wildfire cameras on this stretch and when each last sent a frame
 //   ?feed=road  PCH, Topanga, Kanan and I-10 closures plus highway sign messages (Caltrans)
+//   ?feed=hot   heat spots seen by NASA satellites in the last day
+//   ?feed=windy webcams from Windy (needs the WINDY_KEY secret)
 //   ?feed=record           saves one set of time-lapse links; called every 10 minutes by a database timer
 //   ?feed=lapse&site=NAME  the last day of picture links for one lookout
 const BOX = { s: 33.95, n: 34.2, w: -119.04, e: -118.39 };
@@ -159,9 +161,51 @@ async function lapse(site: string) {
   return rows.filter((x: Any) => x.p).map((x: Any) => [Date.parse(x.at), FC + x.p]);
 }
 
+// Heat seen from space (NASA FIRMS, NOAA-20 and NOAA-21). A week of data shows which spots are always hot,
+// such as refineries and landfills, so those can be marked as not new.
+async function hot() {
+  const base = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/";
+  const files = ["noaa-20-viirs-c2/csv/J1", "noaa-21-viirs-c2/csv/J2"].map((f) => `${base}${f}_VIIRS_C2_USA_contiguous_and_Hawaii_7d.csv`);
+  const got = await Promise.allSettled(files.map((u) => grab(u, 30000).then((r) => r.text())));
+  const all: { la: number; lo: number; t: number; c: string }[] = [];
+  let read = 0;
+  for (const g of got) {
+    if (g.status !== "fulfilled" || !g.value.startsWith("latitude")) continue;
+    read++;
+    const [head, ...rows] = g.value.trim().split("\n"), h = head.trim().split(","), at = (k: string) => h.indexOf(k);
+    for (const r of rows) {
+      const v = r.split(","), la = +v[at("latitude")], lo = +v[at("longitude")];
+      if (!(la > 33.89 && la < 34.3 && lo > -119.32 && lo < -118.33)) continue;
+      const hm = v[at("acq_time")].padStart(4, "0");
+      all.push({ la, lo, t: Date.parse(`${v[at("acq_date")]}T${hm.slice(0, 2)}:${hm.slice(2)}:00Z`), c: v[at("confidence")] });
+    }
+  }
+  if (!read) throw new Error("no heat data");
+  const near = (a: Any, b: Any) => Math.hypot((a.la - b.la) * 111, (a.lo - b.lo) * 92) < 0.8; // km
+  const out: Any[] = [];
+  for (const p of all.filter((x) => Date.now() - x.t < 86400000).sort((a, b) => b.t - a.t)) {
+    if (out.some((o) => near(o, p))) continue;
+    const days = new Set(all.filter((x) => near(x, p)).map((x) => new Date(x.t - 8 * 3600000).toDateString()));
+    out.push({ ...p, days: days.size });
+  }
+  return out;
+}
+
+// Windy webcams near the coast. Off until the WINDY_KEY secret is saved in Supabase.
+async function windy() {
+  const key = Deno.env.get("WINDY_KEY");
+  if (!key) return { ready: false, list: [] };
+  const r = await fetch("https://api.windy.com/webcams/api/v3/webcams?nearby=34.03,-118.68,60&limit=50&include=location,player,urls", { headers: { ...UA, "x-windy-api-key": key }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(`windy ${r.status}`);
+  const list = ((await r.json()).webcams || []).map((w: Any) => ({ id: String(w.webcamId), n: w.title || "Webcam", la: w.location?.latitude, lo: w.location?.longitude, p: w.player?.day || "", u: w.urls?.detail || "", at: Date.parse(w.lastUpdatedOn) || 0 }))
+    .filter((w: Any) => /^\d+$/.test(w.id) && /^https:\/\/[\w.-]*windy\.com\//.test(w.p) && Date.now() - w.at < 86400000);
+  return { ready: true, list };
+}
+
 const FEEDS: Record<string, { ttl: number; get: () => Promise<unknown> }> = {
   air: { ttl: 14, get: air }, chp: { ttl: 60, get: chp }, cams: { ttl: 180, get: cams }, fire: { ttl: 180, get: fire },
   road: { ttl: 300, get: road }, record: { ttl: 60, get: record },
+  hot: { ttl: 900, get: hot }, windy: { ttl: 300, get: windy },
 };
 type Hit = { at: number; data: unknown };
 const good = new Map<string, Hit>(), busy = new Map<string, Promise<Hit>>(), wait = new Map<string, number>();

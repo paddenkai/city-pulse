@@ -5,6 +5,9 @@ A live command center for the Santa Monica and Malibu coast: https://paddenkai.g
 | Layer | Source | How fresh |
 |---|---|---|
 | Live video streams | YouTube, by each stream's owner | Live |
+| Heat spots | NASA FIRMS, NOAA-20 and NOAA-21 | A few satellite passes a day |
+| Traffic reports, weather maps | Waze and Windy embeds | Live, loaded when tapped |
+| Extra webcams | Windy (needs a free key) | Every few minutes |
 | Satellite | NOAA GOES-18 | Every 5 to 10 minutes |
 | Highway cameras (PCH, 10, 101, 405, 105, 23) | Caltrans | Live video when a camera is up; status rechecked every 2 to 3 minutes |
 | Wildfire cams | ALERTCalifornia, UC San Diego | Newest photo when you tap a lookout |
@@ -28,6 +31,12 @@ A live command center for the Santa Monica and Malibu coast: https://paddenkai.g
 - **Wall:** the Wall button cycles through every working camera, full screen.
 - **Fire mode:** turns on by itself when a new or growing wildfire is within 8 miles of the coast road. Small unsized reports inland in the city are ignored. Add `#drill` to the address to preview it.
 - **Time-lapse:** the database timer `city-pulse-timelapse` calls the relay every 10 minutes. It saves links to lookout pictures, not the pictures, and deletes them after 26 hours. To stop it: `select cron.unschedule('city-pulse-timelapse');`
+
+## Turning on the Windy webcams
+
+1. Sign in at https://api.windy.com/keys and create a free Webcams key.
+2. In Supabase, open the project, then Edge Functions, then Secrets.
+3. Add a secret named `WINDY_KEY` with the key as its value. The webcams appear on the site within a few minutes. Never put the key in this repo.
 
 ## Notes
 
