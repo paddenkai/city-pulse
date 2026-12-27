@@ -1,60 +1,60 @@
 {
  "calls": {
-  "count": 1071,
+  "count": 1192,
   "ok": true
  },
  "cams": {
   "count": 132,
   "ok": true
  },
- "generated_at": "2026-12-27T10:05:47Z",
+ "generated_at": "2026-12-27T16:57:14Z",
  "police_first_records": [
   {
-   "_id": 2310705,
-   "beat": "B002",
-   "call_type": "PROWLER JUST OCCURED",
-   "cleared_time": "2026-12-26T00:00:12",
-   "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-25",
-   "incident_number": 26000124709,
-   "latitude": 0,
-   "location": "1300 BLOCK MAPLE ST",
-   "longitude": 0,
-   "received_time": "2026-12-25T23:37:05",
-   "reporting_district": "0B2B"
-  },
-  {
-   "_id": 2310704,
-   "beat": "B002",
-   "call_type": "415 MUSIC",
-   "cleared_time": "2026-12-26T00:08:32",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-25",
-   "incident_number": 26000124708,
-   "latitude": 0,
-   "location": "2300 BLOCK 6TH ST",
-   "longitude": 0,
-   "received_time": "2026-12-25T23:34:27",
-   "reporting_district": "0B2A"
-  },
-  {
-   "_id": 2310702,
+   "_id": 2310851,
    "beat": "B003",
-   "call_type": "SUSPICIOUS PERSON",
-   "cleared_time": "2026-12-25T23:19:58",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-25",
-   "incident_number": 26000124706,
+   "call_type": "415 AT A BUSINESS",
+   "cleared_time": "2026-12-26T23:46:29",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-26",
+   "incident_number": 26000124920,
    "latitude": 0,
-   "location": "1800 BLOCK 10TH ST",
+   "location": "1800 BLOCK LINCOLN BLVD",
    "longitude": 0,
-   "received_time": "2026-12-25T23:16:45",
+   "received_time": "2026-12-26T23:37:59",
    "reporting_district": "0B3D"
+  },
+  {
+   "_id": 2310850,
+   "beat": "B001",
+   "call_type": "HIT & RUN MISD",
+   "cleared_time": "2026-12-27T00:46:55",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-26",
+   "incident_number": 26000124919,
+   "latitude": 0,
+   "location": "1500 BLOCK PALISADES BEACH RD",
+   "longitude": 0,
+   "received_time": "2026-12-26T23:29:29",
+   "reporting_district": "0B1C"
+  },
+  {
+   "_id": 2310849,
+   "beat": "B003",
+   "call_type": "FOLLOW UP",
+   "cleared_time": "2026-12-26T23:34:54",
+   "disposition": "PUBLIC ASSIST",
+   "incident_date": "2026-12-26",
+   "incident_number": 26000124918,
+   "latitude": 0,
+   "location": "2700 BLOCK SANTA MONICA BLVD",
+   "longitude": 0,
+   "received_time": "2026-12-26T23:28:13",
+   "reporting_district": "0B3A"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-11",
-  "2026-12-25"
+  "2026-12-12",
+  "2026-12-26"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500
