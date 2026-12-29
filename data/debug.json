@@ -1,60 +1,60 @@
 {
  "calls": {
-  "count": 1054,
+  "count": 1205,
   "ok": true
  },
  "cams": {
   "count": 132,
   "ok": true
  },
- "generated_at": "2026-12-29T03:37:38Z",
+ "generated_at": "2026-12-29T12:21:36Z",
  "police_first_records": [
   {
-   "_id": 2311000,
+   "_id": 2311188,
    "beat": "B003",
-   "call_type": "FIRE REQUEST POLICE",
-   "cleared_time": "2026-12-28T00:25:16",
-   "disposition": "PUBLIC ASSIST",
-   "incident_date": "2026-12-27",
-   "incident_number": 26000125172,
-   "latitude": 0,
-   "location": "2200 BLOCK COLORADO AVE",
-   "longitude": 0,
-   "received_time": "2026-12-27T23:57:23",
-   "reporting_district": "0B3F"
-  },
-  {
-   "_id": 2310999,
-   "beat": "B001",
-   "call_type": "DRINKING IN PUBLIC",
-   "cleared_time": "2026-12-28T00:09:26",
+   "call_type": "TRESPASSING",
+   "cleared_time": "2026-12-29T00:13:14",
    "disposition": "ADVISED",
-   "incident_date": "2026-12-27",
-   "incident_number": 26000125171,
+   "incident_date": "2026-12-28",
+   "incident_number": 26000125562,
    "latitude": 0,
-   "location": "1400 BLOCK 4TH ST",
+   "location": "2700 BLOCK SANTA MONICA BLVD",
    "longitude": 0,
-   "received_time": "2026-12-27T23:43:33",
-   "reporting_district": "0B1J"
+   "received_time": "2026-12-28T23:58:34",
+   "reporting_district": "0B3A"
   },
   {
-   "_id": 2310998,
-   "beat": "B003",
-   "call_type": "DRUNK DRIVER",
-   "cleared_time": "2026-12-27T23:58:34",
+   "_id": 2311187,
+   "beat": "B001",
+   "call_type": "415 MUSIC",
+   "cleared_time": "2026-12-29T00:18:27",
    "disposition": "GOA/UTL",
-   "incident_date": "2026-12-27",
-   "incident_number": 26000125170,
+   "incident_date": "2026-12-28",
+   "incident_number": 26000125561,
    "latitude": 0,
-   "location": "COLORADO AVE / CLOVERFIELD BLVD",
+   "location": "1700 BLOCK OCEAN AVE",
    "longitude": 0,
-   "received_time": "2026-12-27T23:41:55",
-   "reporting_district": "0B3G"
+   "received_time": "2026-12-28T23:55:35",
+   "reporting_district": "0B1G"
+  },
+  {
+   "_id": 2311186,
+   "beat": "B001",
+   "call_type": "FAMILY FIGHT",
+   "cleared_time": "2026-12-29T00:43:13",
+   "disposition": "REPORT",
+   "incident_date": "2026-12-28",
+   "incident_number": 26000125560,
+   "latitude": 0,
+   "location": "500 BLOCK BROADWAY",
+   "longitude": 0,
+   "received_time": "2026-12-28T23:41:12",
+   "reporting_district": "0B1J"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-13",
-  "2026-12-27"
+  "2026-12-14",
+  "2026-12-28"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500
