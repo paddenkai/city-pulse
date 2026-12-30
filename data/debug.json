@@ -1,60 +1,60 @@
 {
  "calls": {
-  "count": 1031,
+  "count": 1157,
   "ok": true
  },
  "cams": {
   "count": 132,
   "ok": true
  },
- "generated_at": "2026-12-30T08:36:35Z",
+ "generated_at": "2026-12-30T17:19:32Z",
  "police_first_records": [
   {
-   "_id": 2311188,
-   "beat": "B003",
-   "call_type": "TRESPASSING",
-   "cleared_time": "2026-12-29T00:13:14",
-   "disposition": "ADVISED",
-   "incident_date": "2026-12-28",
-   "incident_number": 26000125562,
+   "_id": 2311347,
+   "beat": "B004",
+   "call_type": "459 AUDIBLE ALARM",
+   "cleared_time": "2026-12-29T23:53:31",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-29",
+   "incident_number": 26000125884,
    "latitude": 0,
-   "location": "2700 BLOCK SANTA MONICA BLVD",
+   "location": "1100 BLOCK CENTINELA AVE",
    "longitude": 0,
-   "received_time": "2026-12-28T23:58:34",
+   "received_time": "2026-12-29T23:40:19",
+   "reporting_district": "0B4F"
+  },
+  {
+   "_id": 2311346,
+   "beat": "B003",
+   "call_type": "459 AUDIBLE ALARM",
+   "cleared_time": "2026-12-29T23:42:46",
+   "disposition": "CHECK \"OK\"",
+   "incident_date": "2026-12-29",
+   "incident_number": 26000125883,
+   "latitude": 0,
+   "location": "3000 BLOCK SANTA MONICA BLVD",
+   "longitude": 0,
+   "received_time": "2026-12-29T23:20:29",
    "reporting_district": "0B3A"
   },
   {
-   "_id": 2311187,
-   "beat": "B001",
-   "call_type": "415 MUSIC",
-   "cleared_time": "2026-12-29T00:18:27",
-   "disposition": "GOA/UTL",
-   "incident_date": "2026-12-28",
-   "incident_number": 26000125561,
+   "_id": 2311345,
+   "beat": "B003",
+   "call_type": "LOITERING",
+   "cleared_time": "2026-12-29T23:22:52",
+   "disposition": "CANCEL",
+   "incident_date": "2026-12-29",
+   "incident_number": 26000125880,
    "latitude": 0,
-   "location": "1700 BLOCK OCEAN AVE",
+   "location": "1600 BLOCK SANTA MONICA BLVD",
    "longitude": 0,
-   "received_time": "2026-12-28T23:55:35",
-   "reporting_district": "0B1G"
-  },
-  {
-   "_id": 2311186,
-   "beat": "B001",
-   "call_type": "FAMILY FIGHT",
-   "cleared_time": "2026-12-29T00:43:13",
-   "disposition": "REPORT",
-   "incident_date": "2026-12-28",
-   "incident_number": 26000125560,
-   "latitude": 0,
-   "location": "500 BLOCK BROADWAY",
-   "longitude": 0,
-   "received_time": "2026-12-28T23:41:12",
-   "reporting_district": "0B1J"
+   "received_time": "2026-12-29T23:10:31",
+   "reporting_district": "0B3B"
   }
  ],
  "police_incident_date_range": [
-  "2026-12-14",
-  "2026-12-28"
+  "2026-12-15",
+  "2026-12-29"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500
