@@ -1,60 +1,60 @@
 {
  "calls": {
-  "count": 1039,
+  "count": 1127,
   "ok": true
  },
  "cams": {
   "count": 132,
   "ok": true
  },
- "generated_at": "2026-12-31T10:37:48Z",
+ "generated_at": "2026-12-31T18:37:54Z",
  "police_first_records": [
   {
-   "_id": 2311347,
-   "beat": "B004",
+   "_id": 2311489,
+   "beat": "B002",
    "call_type": "459 AUDIBLE ALARM",
-   "cleared_time": "2026-12-29T23:53:31",
+   "cleared_time": "2026-12-30T23:59:42",
    "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-29",
-   "incident_number": 26000125884,
+   "incident_date": "2026-12-30",
+   "incident_number": 26000126137,
    "latitude": 0,
-   "location": "1100 BLOCK CENTINELA AVE",
+   "location": "3200 BLOCK PICO BLVD",
    "longitude": 0,
-   "received_time": "2026-12-29T23:40:19",
-   "reporting_district": "0B4F"
+   "received_time": "2026-12-30T23:47:29",
+   "reporting_district": "0B2E"
   },
   {
-   "_id": 2311346,
+   "_id": 2311488,
    "beat": "B003",
-   "call_type": "459 AUDIBLE ALARM",
-   "cleared_time": "2026-12-29T23:42:46",
-   "disposition": "CHECK \"OK\"",
-   "incident_date": "2026-12-29",
-   "incident_number": 26000125883,
+   "call_type": "SUSPICIOUS PERSON",
+   "cleared_time": "2026-12-30T23:38:48",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-30",
+   "incident_number": 26000126135,
    "latitude": 0,
-   "location": "3000 BLOCK SANTA MONICA BLVD",
+   "location": "1300 BLOCK 14TH ST",
    "longitude": 0,
-   "received_time": "2026-12-29T23:20:29",
+   "received_time": "2026-12-30T23:14:45",
    "reporting_district": "0B3A"
   },
   {
-   "_id": 2311345,
+   "_id": 2311487,
    "beat": "B003",
-   "call_type": "LOITERING",
-   "cleared_time": "2026-12-29T23:22:52",
-   "disposition": "CANCEL",
-   "incident_date": "2026-12-29",
-   "incident_number": 26000125880,
+   "call_type": "415 DISTURBING PEACE",
+   "cleared_time": "2026-12-30T23:23:04",
+   "disposition": "ADVISED",
+   "incident_date": "2026-12-30",
+   "incident_number": 26000126133,
    "latitude": 0,
-   "location": "1600 BLOCK SANTA MONICA BLVD",
+   "location": "1200 BLOCK LINCOLN BLVD",
    "longitude": 0,
-   "received_time": "2026-12-29T23:10:31",
-   "reporting_district": "0B3B"
+   "received_time": "2026-12-30T23:07:21",
+   "reporting_district": "0B3A"
   }
  ],
  "police_incident_date_range": [
   "2026-12-15",
-  "2026-12-29"
+  "2026-12-30"
  ],
  "police_total_returned": 2500,
  "police_with_received_time": 2500
